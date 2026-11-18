@@ -196,6 +196,11 @@ export const createSession = (
       true,
     );
 
+  const appUrl = () =>
+    import.meta.env.BASE_URL === "/"
+      ? location.origin
+      : `${location.origin}${import.meta.env.BASE_URL}`;
+
   const loginWithBunker = (uri: string) =>
     run(
       async () => {
@@ -217,7 +222,7 @@ export const createSession = (
                 pool,
                 bunker,
                 hooks,
-                metadataUrl: location.origin,
+                metadataUrl: appUrl(),
               }),
             ),
           );
@@ -245,8 +250,8 @@ export const createSession = (
       resume,
       metadata: {
         name: "Streets",
-        url: location.origin,
-        image: new URL("/icon-192.png", location.origin).href,
+        url: appUrl(),
+        image: new URL("icon-192.png", appUrl()).href,
       },
       hooks,
     });
