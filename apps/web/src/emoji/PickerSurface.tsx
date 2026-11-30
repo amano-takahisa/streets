@@ -10,6 +10,7 @@ import {
   onMount,
 } from "solid-js";
 import { useAppWindow } from "../app-window";
+import { useBackDismiss } from "../back-dismiss";
 import { canHover } from "../can-hover";
 import { sheetContentClass } from "../ui/menu";
 import PopoverTrigger from "../ui/PopoverTrigger";
@@ -94,6 +95,19 @@ const PickerSurface: Component<{
     props.finalFocusEl && (() => props.finalFocusEl?.() ?? null);
   let sheet: HTMLDivElement | undefined;
   const [keyboard, setKeyboard] = createSignal<VisibleViewport>();
+  // トリガーから開く形（`open` を渡さない）も、開いているかをここで覚える。
+  const [uncontrolledOpen, setUncontrolledOpen] = createSignal(false);
+  const open = () => props.open ?? uncontrolledOpen();
+  const setOpen = (next: boolean) => {
+    if (props.open === undefined) setUncontrolledOpen(next);
+    props.onOpenChange?.(next);
+  };
+  // カーソルを当てられる端末ではポップアップなので、履歴は積まない。触る端末の
+  // 下から出るシートだけ、戻るで「×」と同じく閉じる。
+  useBackDismiss({
+    open: () => !canHover() && open(),
+    close: () => setOpen(false),
+  });
   return (
     <Show
       when={!canHover()}
@@ -107,8 +121,8 @@ const PickerSurface: Component<{
             getAnchorElement: props.anchor && (() => props.anchor?.() ?? null),
           }}
           finalFocusEl={finalFocusEl()}
-          open={props.open}
-          onOpenChange={(details) => props.onOpenChange?.(details.open)}
+          open={open()}
+          onOpenChange={(details) => setOpen(details.open)}
           onExitComplete={props.onExitComplete}
         >
           <Show when={props.trigger}>
@@ -129,8 +143,8 @@ const PickerSurface: Component<{
       <Drawer.Root
         lazyMount
         unmountOnExit
-        open={props.open}
-        onOpenChange={(details) => props.onOpenChange?.(details.open)}
+        open={open()}
+        onOpenChange={(details) => setOpen(details.open)}
         onExitComplete={props.onExitComplete}
         finalFocusEl={finalFocusEl()}
         // 既定では最初の入力欄（検索窓）に焦点が移り、開いただけでキーボードが出る。

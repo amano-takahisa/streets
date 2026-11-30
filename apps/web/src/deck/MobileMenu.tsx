@@ -8,6 +8,7 @@ import {
   onCleanup,
   untrack,
 } from "solid-js";
+import { useBackDismiss } from "../back-dismiss";
 import { t } from "../i18n/locale";
 import Avatar from "../note/Avatar";
 import { ProfileName, ProfileText } from "../note/Name";
@@ -60,6 +61,11 @@ const MobileMenu: Component<{
   onShown?: (progress: number, instant: boolean, present: boolean) => void;
 }> = (props) => {
   const dispatch = useDispatch();
+  // 左から出るメニューも、戻るでは「×」と同じく閉じる。
+  useBackDismiss({
+    open: () => props.open,
+    close: () => dispatch({ type: "deck/close-menu" }),
+  });
   const statuses = useUserStatuses(() => props.pubkey);
   const current = () => statuses().find((status) => status.type === "general");
   const feedback = () => feedbackHref(props.feedbackUrl);
