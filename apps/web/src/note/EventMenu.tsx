@@ -28,6 +28,7 @@ import {
 import { actionLayout } from "../action-layout-setting";
 import { type EventActions, useEventActions } from "../actions";
 import { useSending } from "../actions-mediator";
+import { useBackDismiss } from "../back-dismiss";
 import { canHover } from "../can-hover";
 import { defaultReaction } from "../default-reaction-setting";
 import ReactionPicker from "../emoji/ReactionPicker";
@@ -574,6 +575,11 @@ const EventMenu: Component<{
   const labelId = createUniqueId();
   const [sheetOpen, setSheetOpen] = createSignal(props.defaultOpen === true);
   const sheet = () => props.sheet ?? !canHover();
+  // 下から出るシートも、戻るでは「×」と同じく閉じる。
+  useBackDismiss({
+    open: () => sheet() && sheetOpen(),
+    close: () => setSheetOpen(false),
+  });
   // シートが閉じきってから処理する。閉じる動きの間はシートのフォーカストラップが残り、
   // 開いた先（ダイアログ・絵文字のピッカー）からフォーカスを奪い返す。ピッカーはそれを
   // 外を触られたとみなして、開いた途端に閉じる。

@@ -15,6 +15,7 @@ import type { RelayListState } from "@streets/core/settings/relay-list-state";
 import { type Component, For, Show, createEffect, onCleanup } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
 import { AppWindowProvider } from "../app-window";
+import { useBackDismiss } from "../back-dismiss";
 import ColumnContent from "../columns/ColumnContent";
 import {
   ColumnHeader,
@@ -219,6 +220,11 @@ const Column: Component<ColumnProps> = (props) => {
           <For each={stack.layers}>
             {(layer, index) => {
               const layerTitle = useColumnTitle(() => layer.column);
+              // 重ねた段は「×」と見出しの戻るで閉じる。ブラウザの戻るでも同じく 1 段だけ閉じる。
+              useBackDismiss({
+                open: () => layer.open,
+                close: () => handle({ type: "stack/back" }),
+              });
               return (
                 <Drawer.Root
                   open={layer.open}
