@@ -20,20 +20,34 @@ const ColumnIcon: Component<{
   const profile = useProfile(person);
   return (
     <Show
-      when={person()}
+      when={props.column.icon}
       fallback={
-        <span
-          class={`${columnView(props.column.source).meta(props.column.source).icon} ${props.class}`}
-          aria-hidden="true"
-        />
+        <Show
+          when={person()}
+          fallback={
+            <span
+              class={`${columnView(props.column.source).meta(props.column.source).icon} ${props.class}`}
+              aria-hidden="true"
+            />
+          }
+        >
+          {(pubkey) => (
+            <Avatar
+              pubkey={pubkey()}
+              picture={profile()?.picture}
+              class={props.avatarClass}
+            />
+          )}
+        </Show>
       }
     >
-      {(pubkey) => (
-        <Avatar
-          pubkey={pubkey()}
-          picture={profile()?.picture}
-          class={props.avatarClass}
-        />
+      {(icon) => (
+        <span
+          class={`grid shrink-0 place-items-center text-body ${props.class}`}
+          aria-hidden="true"
+        >
+          {icon()}
+        </span>
       )}
     </Show>
   );
