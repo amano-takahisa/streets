@@ -66,16 +66,36 @@ const Overview: Component<{ tour?: boolean }> = (props) => (
       <dd>{version()}</dd>
       <dt>{t("about.overview.source")}</dt>
       <dd>
-        <Link href={REPOSITORY}>{REPOSITORY}</Link>
+        <Link href="https://github.com/amano-takahisa/streets">
+          Streets Personal
+        </Link>
+      </dd>
+      <dt>{t("about.overview.upstream")}</dt>
+      <dd>
+        <Link href={REPOSITORY}>eyemono-moe/streets</Link>
+      </dd>
+      <dt>{t("about.overview.issues")}</dt>
+      <dd>
+        <Link href="https://github.com/amano-takahisa/streets/issues">
+          {t("about.overview.forkIssues")}
+        </Link>
       </dd>
       <dt>{t("about.overview.license")}</dt>
       <dd>
-        <Link href={`${REPOSITORY}/blob/main/LICENCE`}>MIT</Link>
+        <Link
+          href={
+            import.meta.env.VITE_PAGES
+              ? `${import.meta.env.BASE_URL}LICENCE`
+              : `${REPOSITORY}/blob/main/LICENCE`
+          }
+        >
+          MIT
+        </Link>
       </dd>
       <dt>{t("about.overview.font")}</dt>
       <dd>
         {t("about.overview.fontBefore")}
-        <Link href="/emoji-glyphs/v1/NOTICE.txt">
+        <Link href={`${import.meta.env.BASE_URL}emoji-glyphs/v1/NOTICE.txt`}>
           {t("about.overview.fontLink")}
         </Link>
         {t("about.overview.fontAfter")}
@@ -215,8 +235,8 @@ const TOOLS: Tool[] = [
   },
 ];
 
-const Privacy: Component = () => (
-  <div class="flex flex-col gap-7">
+const WorkerPrivacy: Component = () => (
+  <>
     <SettingsSection
       title={t("about.privacy.monitoring.title")}
       description={t("about.privacy.monitoring.description")}
@@ -315,7 +335,19 @@ const Privacy: Component = () => (
     >
       <p class="c-primary text-body">{t("about.privacy.customEmoji.body")}</p>
     </SettingsSection>
+  </>
+);
 
+const Privacy: Component<{ pages: boolean }> = (props) => (
+  <div class="flex flex-col gap-7">
+    <Show when={props.pages} fallback={<WorkerPrivacy />}>
+      <SettingsSection title={t("about.privacy.pages.title")}>
+        <p class="c-primary text-body">{t("about.privacy.pages.hosting")}</p>
+        <p class="c-primary text-body">
+          {t("about.privacy.pages.connections")}
+        </p>
+      </SettingsSection>
+    </Show>
     <SettingsSection
       title={t("about.privacy.storage.title")}
       description={t("about.privacy.storage.description")}
@@ -335,6 +367,8 @@ const AboutDialog: Component<{
   releaseNotes?: readonly ReleaseNote[];
   /** 最初に開くページ。ストーリーで各ページを見せるため。 */
   initialPage?: string;
+  /** 配信先ごとのプライバシーの説明をストーリーで切り替える。 */
+  pages?: boolean;
   /** 開くたびに見せるページ（紹介のカラムのリンクなど）。省くと前に見ていたページのまま。 */
   requestedPage?: string;
   /**
@@ -389,7 +423,9 @@ const AboutDialog: Component<{
       label: t("about.pages.privacy"),
       icon: "i-material-symbols:shield-outline",
       title: t("about.pages.privacy"),
-      content: () => <Privacy />,
+      content: () => (
+        <Privacy pages={props.pages ?? import.meta.env.VITE_PAGES} />
+      ),
     },
   ];
   // ダイアログはカラムの外にあり、「重ねる」を受ける段が無い。人を開く操作に読み替える。
