@@ -1,5 +1,12 @@
 import { Collapsible, Presence } from "@ark-ui/solid";
-import { type Component, type JSX, Show, children } from "solid-js";
+import {
+  type Component,
+  type JSX,
+  Show,
+  children,
+  createUniqueId,
+} from "solid-js";
+import { useBackDismiss } from "../back-dismiss";
 import { t } from "../i18n/locale";
 import { useDispatch } from "../ui-events";
 import IconButton from "../ui/IconButton";
@@ -18,11 +25,13 @@ const SidePanel: Component<{
   onBack?: () => void;
 }> = (props) => {
   const dispatch = useDispatch();
+  const titleId = createUniqueId();
   // 中身は一度だけ作る。`props.children` を 2 回読むと、読むたびに作り直され、
   // 捨てた側のメニューなどが Portal に残る。
   const content = children(() => props.children);
   return (
     <section
+      aria-labelledby={titleId}
       class="flex h-full min-h-0 flex-col border-primary bg-primary"
       classList={{
         "w-full": props.full,
@@ -51,7 +60,7 @@ const SidePanel: Component<{
             />
           )}
         </Show>
-        <h2 class="min-w-0 flex-1 truncate font-600 text-body">
+        <h2 id={titleId} class="min-w-0 flex-1 truncate font-600 text-body">
           {props.title}
         </h2>
         <IconButton
@@ -76,26 +85,34 @@ export const SidePanelMotion: Component<{
   open: boolean;
   full?: boolean;
   children: JSX.Element;
-}> = (props) => (
-  <Show
-    when={props.full}
-    fallback={
-      <Collapsible.Root lazyMount unmountOnExit open={props.open}>
-        <Collapsible.Content class="motion-collapse-right h-full">
-          {props.children}
-        </Collapsible.Content>
-      </Collapsible.Root>
-    }
-  >
-    <Presence
-      lazyMount
-      unmountOnExit
-      present={props.open}
-      class="motion-sheet absolute inset-0 flex bg-primary"
+}> = (props) => {
+  const dispatch = useDispatch();
+  // パネルは開いたままデッキの上に重なる。戻るでは「×」と同じく閉じる。
+  useBackDismiss({
+    open: () => props.open,
+    close: () => dispatch({ type: "deck/close-panel" }),
+  });
+  return (
+    <Show
+      when={props.full}
+      fallback={
+        <Collapsible.Root lazyMount unmountOnExit open={props.open}>
+          <Collapsible.Content class="motion-collapse-right h-full">
+            {props.children}
+          </Collapsible.Content>
+        </Collapsible.Root>
+      }
     >
-      {props.children}
-    </Presence>
-  </Show>
-);
+      <Presence
+        lazyMount
+        unmountOnExit
+        present={props.open}
+        class="motion-sheet absolute inset-0 flex bg-primary"
+      >
+        {props.children}
+      </Presence>
+    </Show>
+  );
+};
 
 export default SidePanel;

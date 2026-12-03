@@ -5,6 +5,7 @@ import {
   type ParentComponent,
   splitProps,
 } from "solid-js";
+import { useBackDismiss } from "../back-dismiss";
 import { t } from "../i18n/locale";
 import IconButton from "./IconButton";
 import { Portal } from "./Portal";
@@ -16,18 +17,21 @@ export const DialogRoot: ParentComponent<{
   onExitComplete?: () => void;
   /** 取り消せない操作の確かめは `alertdialog`。読み上げで、すぐ答えを求めていると伝わる。 */
   role?: "dialog" | "alertdialog";
-}> = (props) => (
-  <ArkDialog.Root
-    open={props.open}
-    role={props.role}
-    onOpenChange={(details) => !details.open && props.onClose()}
-    onExitComplete={props.onExitComplete}
-    lazyMount
-    unmountOnExit
-  >
-    {props.children}
-  </ArkDialog.Root>
-);
+}> = (props) => {
+  useBackDismiss({ open: () => props.open, close: () => props.onClose() });
+  return (
+    <ArkDialog.Root
+      open={props.open}
+      role={props.role}
+      onOpenChange={(details) => !details.open && props.onClose()}
+      onExitComplete={props.onExitComplete}
+      lazyMount
+      unmountOnExit
+    >
+      {props.children}
+    </ArkDialog.Root>
+  );
+};
 
 export const DialogPortal: ParentComponent<{
   class?: string;
