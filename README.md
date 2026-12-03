@@ -25,7 +25,7 @@ GitHub Pages 版はブラウザからリレーへ接続します。リンクは�
 
 ### 上流への追従
 
-公開元は `personal` です。毎日と手動実行時に本家の `main` を確認し、[取り込む機能の一覧](.github/personal-features.txt) の順にマージしてから、flake と公開設定のコミットを載せ直します。本家への PR は対応する `feat/*` から作り、採用された機能は一覧から外します。日次実行は日本時間 4:23 に予定されています。手動では Actions の「Personal Pages」から実行できます。競合や検証失敗は実行ログで確認できます。上流のワークフロー変更を取り込む push が権限不足で拒否された場合は、この fork に限定して Contents と Workflows の読み書きを許可したトークンを Actions secret `PERSONAL_SYNC_TOKEN` に登録し、再実行してください。
+公開元は `personal` です。`personal` には各 `feat/*` のマージコミットだけを載せ、コミットを直接積みません。毎日と手動実行時に本家の `main` を確認し、[取り込む機能の一覧](.github/personal-features.txt) の順に各ブランチをマージし直します。fork の説明・flake・公開設定は `feat/fork-description` にまとめます。本家への PR は対応する `feat/*` から作り、採用された機能は一覧から外します。日次実行は日本時間 4:23 に予定されています。手動では Actions の「Personal Pages」から実行できます。競合や検証失敗は実行ログで確認できます。上流のワークフロー変更を取り込む push が権限不足で拒否された場合は、この fork に限定して Contents と Workflows の読み書きを許可したトークンを Actions secret `PERSONAL_SYNC_TOKEN` に登録し、再実行してください。
 
 ![Streets screenshot](/.github/assets/screenshot.png)
 
