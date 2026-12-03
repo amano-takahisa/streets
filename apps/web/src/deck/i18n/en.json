@@ -310,6 +310,10 @@
     "unsupported": "This browser doesn't support picture-in-picture"
   },
   "columnSettings": {
+    "icon": "Title emoji",
+    "iconPlaceholder": "Type or paste an emoji",
+    "iconPicker": "Choose emoji",
+    "iconError": "Enter one emoji",
     "width": "Width",
     "widthPx": "Width (px)",
     "density": {

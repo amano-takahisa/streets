@@ -348,6 +348,8 @@ const EmojiPicker: Component<{
   footer?: (query: Accessor<string>) => JSX.Element;
   /** 既定はポップアップの大きさ。 */
   layout?: PickerLayout;
+  /** Unicode 以外を候補に出さない。 */
+  unicodeOnly?: boolean;
 }> = (props) => {
   const sizes = () => SIZES[props.layout ?? "popup"];
   const [query, setQuery] = createSignal("");
@@ -356,14 +358,27 @@ const EmojiPicker: Component<{
   const groups = createMemo<PickerGroup[]>(() => {
     const all: PickerGroup[] = [];
     if (recentEmojis().length > 0) {
-      all.push({
-        id: RECENT_GROUP_ID,
-        title: t("emoji.picker.recent"),
-        icon: "i-material-symbols:history-rounded",
-        emojis: [...recentEmojis()],
-      });
+      const emojis = props.unicodeOnly
+        ? recentEmojis().filter((emoji) => emoji.kind === "unicode")
+        : [...recentEmojis()];
+      if (emojis.length > 0) {
+        all.push({
+          id: RECENT_GROUP_ID,
+          title: t("emoji.picker.recent"),
+          icon: "i-material-symbols:history-rounded",
+          emojis,
+        });
+      }
     }
-    all.push(...(unicode() ?? []), ...props.customGroups);
+    all.push(...(unicode() ?? []));
+    all.push(
+      ...(props.unicodeOnly
+        ? props.customGroups.map((group) => ({
+            ...group,
+            emojis: group.emojis.filter((emoji) => emoji.kind === "unicode"),
+          }))
+        : props.customGroups),
+    );
     return all;
   });
 
