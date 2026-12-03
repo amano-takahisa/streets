@@ -114,9 +114,9 @@ test("× や Escape で閉じた UI の履歴を残さない", async ({
 
   await page.getByRole("button", { name: "メニューを開く" }).click();
   await page.getByRole("button", { name: "カラムを追加", exact: true }).click();
-  const panel = page.getByRole("heading", { name: /にカラムを追加$/ });
+  const panel = page.getByRole("region", { name: /にカラムを追加$/ });
   await expect(panel).toBeVisible();
-  await page.getByRole("button", { name: "閉じる", exact: true }).click();
+  await panel.getByRole("button", { name: "閉じる", exact: true }).click();
   await expect(panel).toBeHidden();
 
   await page.goBack();
