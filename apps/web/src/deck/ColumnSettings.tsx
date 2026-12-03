@@ -19,17 +19,27 @@ import {
   columnWidthPatch,
   columnWidthPreset,
   columnWidthPx,
+  isColumnIcon,
 } from "@streets/core/deck/deck";
 import type { RelayListState } from "@streets/core/settings/relay-list-state";
-import { type Component, For, Show, createSignal } from "solid-js";
+import {
+  type Component,
+  For,
+  Show,
+  createEffect,
+  createSignal,
+} from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { columnView } from "../columns/column-views";
+import { EmojiPicker } from "../emoji/lazy-emoji-picker";
+import PickerSurface from "../emoji/PickerSurface";
 import { t } from "../i18n/locale";
 import { useDispatch } from "../ui-events";
 import Button from "../ui/Button";
 import SegmentedControl from "../ui/SegmentedControl";
 import Slider from "../ui/Slider";
 import Switch from "../ui/Switch";
+import TextField from "../ui/TextField";
 import Field from "./SettingField";
 
 export type ColumnPatch = Partial<Omit<ColumnDef, "id">>;
@@ -70,6 +80,11 @@ const ColumnSettings: Component<{
 }> = (props) => {
   const dispatch = useDispatch();
   const show = () => columnShow(props.column);
+  const [iconInput, setIconInput] = createSignal(props.column.icon ?? "");
+  createEffect(() => setIconInput(props.column.icon ?? ""));
+  const normalizedIcon = () => iconInput().trim();
+  const iconError = () =>
+    normalizedIcon() !== "" && !isColumnIcon(normalizedIcon());
   const patch = (patch: ColumnPatch) =>
     dispatch({ type: "deck/patch-column", id: props.column.id, patch });
   // 動かしている間はカラムの幅を変えない。この欄はカラムの右に開くので、幅に合わせて
@@ -78,6 +93,53 @@ const ColumnSettings: Component<{
 
   return (
     <div class="flex shrink-0 flex-col gap-4.5 bg-secondary p-4">
+      <Field
+        label={t("deck.columnSettings.icon")}
+        changed={props.column.icon !== undefined}
+        onReset={() => patch({ icon: undefined })}
+      >
+        <TextField
+          label={t("deck.columnSettings.icon")}
+          labelHidden
+          value={iconInput()}
+          onInput={(icon) => {
+            setIconInput(icon);
+            const normalized = icon.trim();
+            if (normalized === "" || isColumnIcon(normalized)) {
+              patch({ icon: normalized || undefined });
+            }
+          }}
+          onBlur={() => setIconInput(normalizedIcon())}
+          error={iconError() ? t("deck.columnSettings.iconError") : undefined}
+          placeholder={t("deck.columnSettings.iconPlaceholder")}
+          trailing={
+            <PickerSurface
+              title={t("deck.columnSettings.iconPicker")}
+              trigger={(trigger) => (
+                <Button {...trigger()} variant="secondary" size="sm">
+                  {t("deck.columnSettings.iconPicker")}
+                </Button>
+              )}
+              placement="bottom-start"
+            >
+              {(close, layout) => (
+                <EmojiPicker
+                  layout={layout}
+                  customGroups={[]}
+                  unicodeOnly
+                  onSelect={(emoji) => {
+                    if (emoji.kind === "unicode") {
+                      patch({ icon: emoji.char });
+                      close();
+                    }
+                  }}
+                />
+              )}
+            </PickerSurface>
+          }
+        />
+      </Field>
+
       <Field label={t("deck.columnSettings.width")}>
         <SegmentedControl
           label={t("deck.columnSettings.width")}

@@ -44,6 +44,11 @@ type Story = StoryObj<typeof meta>;
 
 export const 既定: Story = {};
 
+/** 複合絵文字を保存し、既定の印へ戻せる。 */
+export const 絵文字を設定: Story = {
+  args: { initial: { ...base, icon: "👩‍🚀" } },
+};
+
 /** 画面の幅いっぱいに広げているとき、幅の px は最小の幅として読ませる。 */
 export const 幅を広げているとき: Story = { args: { stretch: true } };
 

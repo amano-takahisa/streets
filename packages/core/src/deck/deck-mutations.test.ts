@@ -95,11 +95,23 @@ describe("updateColumnIn", () => {
   it("設定を差し替える", () => {
     const deck = deckOf({ id: "a", title: "ホーム" });
     expect(
-      updateColumnIn(deck, "a", { width: "l", density: "compact" }).columns[0],
+      updateColumnIn(deck, "a", {
+        width: "l",
+        density: "compact",
+        icon: "👩‍🚀",
+      }).columns[0],
     ).toMatchObject({
       width: "l",
       density: "compact",
+      icon: "👩‍🚀",
     });
+  });
+
+  it("絵文字を既定の印へ戻す", () => {
+    const deck = deckOf({ id: "a", title: "ホーム", icon: "🌈" });
+    expect(
+      updateColumnIn(deck, "a", { icon: undefined }).columns[0]?.icon,
+    ).toBe(undefined);
   });
 
   it("変化が無ければ同じ参照を返す", () => {

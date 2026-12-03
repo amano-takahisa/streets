@@ -21,6 +21,8 @@ export const invalidTextInputClass = `${inputBase} h-9 border-danger`;
  */
 const TextField: Component<{
   label: string;
+  /** 外側の設定項目がすでに名前を表示しているとき、読み上げ用の名前だけ残す。 */
+  labelHidden?: boolean;
   value: string;
   onInput: (value: string) => void;
   placeholder?: string;
@@ -46,7 +48,10 @@ const TextField: Component<{
   const border = () => (props.error ? "border-danger" : "border-control");
   return (
     <div class="flex min-w-0 flex-col gap-1">
-      <label for={id} class="c-secondary font-600 text-caption">
+      <label
+        for={id}
+        class={`${props.labelHidden ? "sr-only" : "c-secondary font-600 text-caption"}`}
+      >
         {props.label}
       </label>
       <div class="flex items-center gap-1">

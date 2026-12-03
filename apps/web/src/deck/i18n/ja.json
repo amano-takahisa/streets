@@ -310,6 +310,10 @@
     "unsupported": "このブラウザはピクチャーインピクチャーに対応していません"
   },
   "columnSettings": {
+    "icon": "タイトルの絵文字",
+    "iconPlaceholder": "絵文字を入力または貼り付け",
+    "iconPicker": "絵文字を選ぶ",
+    "iconError": "絵文字を 1 つ入力してください",
     "width": "幅",
     "widthPx": "幅（px）",
     "density": {
