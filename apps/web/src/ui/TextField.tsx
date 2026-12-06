@@ -33,6 +33,18 @@ const TextField: Component<{
   /** 打つ途中で出す候補（スタンプなど）。 */
   completion?: readonly CompletionSource[];
   onBlur?: () => void;
+  onKeyDown?: JSX.EventHandler<
+    HTMLInputElement | HTMLTextAreaElement,
+    KeyboardEvent
+  >;
+  onCompositionStart?: JSX.EventHandler<
+    HTMLInputElement | HTMLTextAreaElement,
+    CompositionEvent
+  >;
+  onCompositionEnd?: JSX.EventHandler<
+    HTMLInputElement | HTMLTextAreaElement,
+    CompositionEvent
+  >;
   /** 説明や誤りの下に出す、入力を確かめた結果（ドメインに聞いた答えなど）。 */
   status?: JSX.Element;
   /** 入力欄の右に並べる道具（絵文字ピッカーなど）。 */
@@ -77,6 +89,9 @@ const TextField: Component<{
                       props.onInput(event.currentTarget.value)
                     }
                     onBlur={() => props.onBlur?.()}
+                    onKeyDown={props.onKeyDown}
+                    onCompositionStart={props.onCompositionStart}
+                    onCompositionEnd={props.onCompositionEnd}
                   />
                 }
               >
@@ -96,6 +111,9 @@ const TextField: Component<{
                   }
                   onInput={(event) => props.onInput(event.currentTarget.value)}
                   onBlur={() => props.onBlur?.()}
+                  onKeyDown={props.onKeyDown}
+                  onCompositionStart={props.onCompositionStart}
+                  onCompositionEnd={props.onCompositionEnd}
                 />
               </Show>
             )}

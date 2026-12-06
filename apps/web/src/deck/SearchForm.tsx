@@ -92,18 +92,6 @@ const SearchForm: Component<{
 
   return (
     <div class="flex flex-col gap-2.5">
-      <Field id="search-words" label={t("deck.searchForm.words")}>
-        <input
-          id="search-words"
-          class={inputClass}
-          placeholder={t("deck.searchForm.wordsPlaceholder")}
-          value={shownSigned(props.query.words, props.query.excludeWords)}
-          onChange={(event) => {
-            const { include, exclude } = signed(event.currentTarget.value);
-            patch({ words: include, excludeWords: exclude });
-          }}
-        />
-      </Field>
       <Field id="search-hashtags" label={t("deck.searchForm.hashtags")}>
         <input
           id="search-hashtags"
@@ -225,7 +213,7 @@ const SearchForm: Component<{
           </Field>
         </div>
       </div>
-      <Field id="search-kinds" label="kind">
+      <Field id="search-kinds" label={t("deck.searchForm.kinds")}>
         <Completion
           sources={kinds}
           label={t("deck.searchForm.kindSuggestions")}

@@ -127,9 +127,9 @@ export const 空: S = { args: { initial: "", results: false } };
 
 const history = [
   "#nostr",
-  "ねこ -いぬ",
+  "ねこ 写真\n港の猫\n-保護猫 カフェ",
   `from:${author.pubkey} 写真`,
-  `-from:${"b".repeat(64)} ラーメン`,
+  `ラーメン -from:${"b".repeat(64)}`,
   "ねこ #nostr #photography -#bot since:2026-01-01 until:2026-10-01 kind:1 kind:20 -is:bot",
 ];
 /** 入力欄が空の間は、前に探した条件を並べる。人の指定は名前で見せる。 */
@@ -139,7 +139,7 @@ export const 履歴がある: S = {
 export const 履歴を狭い幅で: S = {
   args: { initial: "", results: false, history, width: 300 },
 };
-/** 打っただけでは探さない。Enter か「検索」を押すまで待つ。 */
+/** 打っただけでは探さない。ショートカットか「検索」を押すまで待つ。 */
 export const まだ探していない: S = {
   args: { results: false, searched: false, status: { phase: "initial" } },
 };
