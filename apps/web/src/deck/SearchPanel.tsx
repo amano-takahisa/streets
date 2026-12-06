@@ -54,7 +54,7 @@ const SearchPanel: Component<{
   const [text, setText] = createSignal("");
   const [searched, setSearched] = createSignal("");
   // 投稿の検索は結果が大きく、打っている途中の語で探しても役に立たないので、
-  // Enter か「検索」で確かめたときにだけ問い合わせる。外から条件を渡されたとき
+  // 「検索」かショートカットで確かめたときにだけ問い合わせる。外から条件を渡されたとき
   // （ハッシュタグを押したなど）は、すぐ探す。
   const searchFor = (value: string) => {
     const query = value.trim();
