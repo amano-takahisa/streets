@@ -35,6 +35,7 @@ const columns: ColumnDef[] = [
   {
     id: "nostr",
     title: "Nostr",
+    icon: "👩‍🚀",
     source: { kind: "search", query: "#nostr" },
   },
   { id: "notifications", title: "通知", source: { kind: "notifications" } },

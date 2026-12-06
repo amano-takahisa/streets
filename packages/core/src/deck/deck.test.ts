@@ -13,6 +13,7 @@ import {
   deckStorageKey,
   defaultDeckSet,
   groupsActions,
+  isColumnIcon,
   loadDeckSet,
   saveDeckSet,
 } from "./deck";
@@ -55,6 +56,46 @@ describe("loadDeckSet / saveDeckSet", () => {
     ]);
     // 捕まえる変異: 読み込みで捨てる（再読み込みの後、検索リレーにしか無い投稿が読めない）
     expect(loadDeckSet(saveDeckSet(opened))).toEqual(opened);
+  });
+
+  it("複合絵文字のカラム印を読み戻せる", () => {
+    const withIcon = setOf([
+      {
+        id: "home",
+        title: "ホーム",
+        icon: "👩‍🚀",
+        source: { kind: "literal", filters: [{ kinds: [1] }] },
+      },
+    ]);
+    expect(loadDeckSet(saveDeckSet(withIcon))).toEqual(withIcon);
+  });
+
+  it("1 文字の絵文字だけをカラム印として受け入れる", () => {
+    expect(isColumnIcon("👩‍🚀")).toBe(true);
+    expect(isColumnIcon("👩🏽‍🚀")).toBe(true);
+    expect(isColumnIcon("🇯🇵")).toBe(true);
+    expect(isColumnIcon("1️⃣")).toBe(true);
+    expect(isColumnIcon("🏽")).toBe(true);
+    expect(
+      isColumnIcon("🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}"),
+    ).toBe(true);
+    expect(isColumnIcon("🌈🙂")).toBe(false);
+    expect(isColumnIcon("hello")).toBe(false);
+  });
+
+  it("不正なカラム印だけを既定に戻してカラムを残す", () => {
+    const columns = columnsOf(
+      rawOf([
+        {
+          id: "home",
+          title: "ホーム",
+          icon: "🌈 text",
+          source: { kind: "literal", filters: [{ kinds: [1] }] },
+        },
+      ]),
+    );
+    expect(columns).toHaveLength(1);
+    expect(columns?.[0]?.icon).toBeUndefined();
   });
 
   it("notifications 列を読み戻せる", () => {
