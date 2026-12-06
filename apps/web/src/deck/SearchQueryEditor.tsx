@@ -13,7 +13,7 @@ import {
   userSource,
 } from "../completion/sources";
 import { t } from "../i18n/locale";
-import SearchInput from "../ui/SearchInput";
+import TextField from "../ui/TextField";
 import SearchForm from "./SearchForm";
 
 /**
@@ -29,7 +29,7 @@ const SearchQueryEditor: Component<{
   onChange: (text: string) => void;
   /** 入力欄に自動で焦点を当てる（開いてすぐ打ち始める場所で使う）。 */
   autofocus?: boolean;
-  /** 入力欄で Enter を押した（候補を選ぶ Enter と変換を確定する Enter は除く）。 */
+  /** 入力欄で Ctrl+Enter または ⌘+Enter を押した。 */
   onSubmit?: () => void;
   /**
    * 打つたびに上へ渡さず、この時間だけ待つ（ミリ秒）。カラムの設定のように、
@@ -71,13 +71,12 @@ const SearchQueryEditor: Component<{
     timer = setTimeout(() => send(value), wait);
   };
 
-  /** 項目ごとのフォームからの変更。打っている途中とは違い、その場で渡す。 */
   /**
    * 開いたときに打ち始められるようにする。`autofocus` 属性は、後から差し込んだ
    * 要素には効かないので、自分で当てる。パネルは開く動きの途中でまだ画面の外に
    * ずれているので、スクロールさせない（させると、外側の箱ごと動く）。
    */
-  let input: HTMLInputElement | undefined;
+  let input: HTMLInputElement | HTMLTextAreaElement | undefined;
   // from: / to: の後ろ、または @ で人を選べる。@ は人の参照だけに置き換え、
   // from: を足さない —— `to:@` から選ぶと `to:from:…` になってしまう。
   const people = useUserCandidates();
@@ -109,20 +108,23 @@ const SearchQueryEditor: Component<{
 
   return (
     <div class="flex flex-col gap-3">
-      <SearchInput
-        ref={(el) => {
+      <TextField
+        multiline
+        fieldRef={(el) => {
           input = el;
         }}
         label={t("deck.searchQuery.label")}
         placeholder={t("deck.searchQuery.placeholder")}
+        hint={t("deck.searchQuery.hint")}
         completion={sources}
         value={shown()}
-        onValueChange={typed}
-        enterkeyhint={props.onSubmit ? "search" : undefined}
+        onInput={typed}
         onKeyDown={(event) => {
           if (
             event.key !== "Enter" ||
+            !(event.ctrlKey || event.metaKey) ||
             event.defaultPrevented ||
+            composing ||
             event.isComposing ||
             event.keyCode === 229 ||
             !props.onSubmit
@@ -142,11 +144,11 @@ const SearchQueryEditor: Component<{
           composing = false;
           typed(event.currentTarget.value);
         }}
-        onBlur={(event) => {
+        onBlur={() => {
           // 離れるときは待たない。閉じる直前の 1 文字を落とさないため。
           if (!composing) {
             clearTimeout(timer);
-            send(event.currentTarget.value);
+            send(shown());
           }
         }}
       />

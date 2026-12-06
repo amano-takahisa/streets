@@ -11,23 +11,30 @@ import IconButton from "../ui/IconButton";
 
 /** 条件の文字列。人の指定は鍵のままでは読めないので、名前に置き換えて見せる。 */
 const QueryText: Component<{ query: string }> = (props) => (
-  <For each={searchHistoryParts(props.query)}>
-    {(part, index) => (
+  <For each={props.query.split(/\r\n?|\n/)}>
+    {(line, lineIndex) => (
       <>
-        {index() > 0 && " "}
-        <Switch>
-          <Match when={part.type === "person" && part}>
-            {(person) => (
-              <>
-                {person().prefix}@
-                <Name pubkey={person().pubkey} />
-              </>
-            )}
-          </Match>
-          <Match when={part.type === "text" && part}>
-            {(text) => text().text}
-          </Match>
-        </Switch>
+        {lineIndex() > 0 && "\n"}
+        <For each={searchHistoryParts(line)}>
+          {(part, index) => (
+            <>
+              {index() > 0 && " "}
+              <Switch>
+                <Match when={part.type === "person" && part}>
+                  {(person) => (
+                    <>
+                      {person().prefix}@
+                      <Name pubkey={person().pubkey} />
+                    </>
+                  )}
+                </Match>
+                <Match when={part.type === "text" && part}>
+                  {(text) => text().text}
+                </Match>
+              </Switch>
+            </>
+          )}
+        </For>
       </>
     )}
   </For>
@@ -69,7 +76,7 @@ const SearchHistoryList: Component<{
                   class="i-material-symbols:history-rounded c-secondary size-4.5 shrink-0"
                   aria-hidden="true"
                 />
-                <span class="min-w-0 flex-1 truncate">
+                <span class="min-w-0 flex-1 line-clamp-3 whitespace-pre-line break-all">
                   <QueryText query={query} />
                 </span>
               </button>

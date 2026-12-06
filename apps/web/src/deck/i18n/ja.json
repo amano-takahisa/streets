@@ -282,7 +282,7 @@
   },
   "searchPanel": {
     "empty": "キーワードを入力すると、ここに結果が表示されます。",
-    "notSearched": "Enter か「検索」で探します。",
+    "notSearched": "「検索」ボタン、または Ctrl+Enter（Mac は ⌘+Enter）で探します。",
     "incomplete": "一部のリレーから結果を取得できませんでした。",
     "noPosts": "まだ投稿がありません。",
     "searching": "検索中…",
@@ -291,7 +291,8 @@
   },
   "searchQuery": {
     "label": "検索クエリ",
-    "placeholder": "ねこ #nostr from:npub1…",
+    "placeholder": "北海道\n札幌\n-不審者情報",
+    "hint": "改行で候補を増やせます。行頭に - を付けると、その言葉を含む投稿を除きます。",
     "details": "詳細な条件"
   },
   "settingField": {
@@ -344,8 +345,6 @@
   },
   "searchForm": {
     "unknownKind": "{{ kind }}（知らない kind）",
-    "words": "単語",
-    "wordsPlaceholder": "ねこ -いぬ",
     "hashtags": "ハッシュタグ",
     "followsOnly": "フォローしている人に限定",
     "followsNeedLogin": "フォロー中の人を検索するにはログインしてください。",
@@ -356,6 +355,7 @@
     "since": "この日から",
     "until": "この日まで",
     "kindSuggestions": "kind の候補",
+    "kinds": "kind",
     "kindsPlaceholder": "1（省略すると投稿）",
     "excludeBots": "botを除く",
     "peopleNote": "人の指定は、入力欄では 16 進の公開鍵として書き戻されます（指すものは同じです）。"

@@ -306,6 +306,36 @@ describe("searchSource", () => {
     });
   });
 
+  it("本文の行ごとに検索フィルタを送り、著者とタグは全行に効かせる", () => {
+    // NIP-01: "A REQ message may contain multiple filters. In this case,
+    // events that match any of the filters are to be returned".
+    const author = "a".repeat(64);
+    expect(
+      searchSource(
+        "apple pie\r\n\r\nbanana cake #recipes from:follows\r\n-store bought\r\napple pie",
+        ["wss://search.example/"],
+        [author],
+      ),
+    ).toEqual({
+      type: "nostr",
+      filters: [
+        {
+          kinds: [1],
+          search: "apple pie",
+          authors: [author],
+          "#t": ["recipes"],
+        },
+        {
+          kinds: [1],
+          search: "banana cake",
+          authors: [author],
+          "#t": ["recipes"],
+        },
+      ],
+      relays: ["wss://search.example/"],
+    });
+  });
+
   it("from:follows は指定したフォロー中の著者で絞る", () => {
     expect(
       searchSource(

@@ -179,7 +179,6 @@
     "settings": {
       "relays": "Relays to read from",
       "relaysTitle": "Relays ({{ count }})",
-      "searchQuery": "Search conditions",
       "timeslip": "Go back in time from this date and time",
       "timeslipInput": "Date and time to start from"
     },
