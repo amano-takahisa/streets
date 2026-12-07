@@ -29,6 +29,7 @@ import {
 import type { RelayUrl } from "@streets/core/relay/relay-connection";
 import {
   hasSearchExclusions,
+  isEmptySearchQuery,
   parseSearchQuery,
   passesSearchExclusions,
 } from "@streets/core/search/query";
@@ -320,11 +321,13 @@ const COLUMN_VIEWS: { [K in ColumnKind]: ColumnView<ColumnSourceOf<K>> } = {
       return (
         <EventList
           source={() =>
-            searchSource(
-              props.source.query,
-              props.inputs.searchRelays(),
-              query().from === "follows" ? props.inputs.followees() : [],
-            )
+            isEmptySearchQuery(query())
+              ? undefined
+              : searchSource(
+                  props.source.query,
+                  props.inputs.searchRelays(),
+                  query().from === "follows" ? props.inputs.followees() : [],
+                )
           }
           filter={
             hasSearchExclusions(query())
@@ -337,20 +340,18 @@ const COLUMN_VIEWS: { [K in ColumnKind]: ColumnView<ColumnSourceOf<K>> } = {
     Settings: (props) => {
       const patch = usePatch(() => props.column);
       return (
-        <SettingField label={t("columns.views.settings.searchQuery")}>
-          {/* 探したときと同じ触り方で、後から条件を変えられるようにする。 */}
-          <SearchQueryEditor
-            text={props.source.query}
-            signedIn={props.signedIn}
-            // 打つたびに購読し直すと、やり取りが増えて画面もちらつく。
-            debounceMs={600}
-            onChange={(text) => {
-              const next = text.trim();
-              if (next === "") return;
-              patch({ title: next, source: { kind: "search", query: next } });
-            }}
-          />
-        </SettingField>
+        <SearchQueryEditor
+          label={t("columns.views.settings.searchQuery")}
+          text={props.source.query}
+          signedIn={props.signedIn}
+          // 打つたびに購読し直すと、やり取りが増えて画面もちらつく。
+          debounceMs={600}
+          onChange={(text) => {
+            const next = text.trim();
+            if (next === "") return;
+            patch({ title: next, source: { kind: "search", query: next } });
+          }}
+        />
       );
     },
   },

@@ -282,7 +282,7 @@
   },
   "searchPanel": {
     "empty": "Results appear here when you enter a keyword.",
-    "notSearched": "Press Enter or Search to search.",
+    "notSearched": "Select Search or press Ctrl+Enter (⌘+Enter on Mac).",
     "incomplete": "Couldn't get results from some relays.",
     "noPosts": "No posts yet.",
     "searching": "Searching…",
@@ -291,7 +291,8 @@
   },
   "searchQuery": {
     "label": "Search query",
-    "placeholder": "cats #nostr from:npub1…",
+    "placeholder": "apple pie\nbanana cake\n-store bought",
+    "hint": "Each line is a search alternative. Start a line with - to exclude posts containing that text.",
     "details": "More conditions"
   },
   "settingField": {
@@ -348,8 +349,6 @@
   },
   "searchForm": {
     "unknownKind": "{{ kind }} (unknown kind)",
-    "words": "Words",
-    "wordsPlaceholder": "cats -dogs",
     "hashtags": "Hashtags",
     "followsOnly": "Only people you follow",
     "followsNeedLogin": "Log in to search people you follow.",
@@ -360,6 +359,7 @@
     "since": "From",
     "until": "Until",
     "kindSuggestions": "Kind suggestions",
+    "kinds": "kind",
     "kindsPlaceholder": "1 (posts if left empty)",
     "excludeBots": "Exclude bots",
     "peopleNote": "People you specify are written back in the search box as hex public keys (they refer to the same people)."

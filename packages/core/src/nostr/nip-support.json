@@ -319,14 +319,14 @@
   {
     "nip": "50",
     "status": "一部",
-    "summary": "検索対応リレーへ検索を送る",
+    "summary": "検索対応リレーへ検索を送る。複数行の本文検索はどれかの行に一致すれば取得する",
     "kinds": [],
     "tags": [],
     "paths": [
       "packages/core/src/search/query.ts",
       "packages/core/src/settings/search-relay-list.ts"
     ],
-    "gap": "検索演算子をすべて扱うわけではない。除く指定（-語・-#タグ・-from:・-to:・-is:bot）はリレーへ送らず手元でふるうので、除いた分だけ並ぶ件数が減る"
+    "gap": "NIP-50 の任意拡張は個別に扱わない。除く行（-語句）や除くタグ・著者・宛先・bot は手元でふるうので、除いた分だけ並ぶ件数が減る"
   },
   {
     "nip": "51",

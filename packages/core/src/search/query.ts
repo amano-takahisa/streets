@@ -5,16 +5,13 @@ import { decodeNip19 } from "../nostr/nip19";
  * 検索の条件。文字列（人が打つ形）と、この形を行き来できるようにしてある
  * —— 画面のフォームで触っても、文字列を直接書いても、同じものを指す。
  *
- * v0 と同じ書き方に、`kind:` と `-` で除く指定を足した:
- *
- *   ねこ -いぬ from:npub1… -from:npub1… -to:npub1… #nostr -#bot kind:1 -is:bot
- *
- * 除く指定は NIP-50 に決まりが無く、既定の検索リレーも解釈しない（`-いぬ` を
- * その文字列として探してしまう）。リレーへは送らず、届いた結果を手元でふるう。
+ * 本文の検索は 1 行ごとにリレーへ送り、どれかの行に当てはまる投稿を取得する。
+ * 著者・期間などの絞り込みと、除く指定はすべての行に効く。
+ * 除く指定には NIP-50 の決まりが無いため、受け取った結果を手元でふるう。
  */
 export type SearchQuery = {
-  /** 本文に含む言葉。空白で区切った並び。 */
-  words: string[];
+  /** 本文を検索する文字列。1 行につき 1 件。 */
+  wordLines: string[];
   hashtags: string[];
   /** 書いた人（16 進の公開鍵、またはフォロー中を指す `follows`）。 */
   from?: string;
@@ -36,7 +33,7 @@ export type SearchQuery = {
 };
 
 export const emptySearchQuery = (): SearchQuery => ({
-  words: [],
+  wordLines: [],
   hashtags: [],
   kinds: [],
   excludeWords: [],
@@ -87,8 +84,15 @@ const PREFIXES: { keys: string[]; field: keyof SearchQuery }[] = [
   { keys: ["hashtag:", "#"], field: "hashtags" },
 ];
 
-/** `-` の後ろを読む。読み取れない指定は、除く言葉として扱う。 */
+const startsExclusion = (text: string): boolean =>
+  text.startsWith("-") && !text.startsWith("--");
+
+/** `-` の後ろを読む。複数語や読み取れない指定は本文の除外に使う。 */
 const excludeToken = (query: SearchQuery, token: string): void => {
+  if (/\s/.test(token)) {
+    query.excludeWords.push(token);
+    return;
+  }
   const lower = token.toLowerCase();
   if (lower === "is:bot") {
     query.excludeBots = true;
@@ -114,16 +118,12 @@ const excludeToken = (query: SearchQuery, token: string): void => {
   query.excludeWords.push(token);
 };
 
-/**
- * 打った文字列を条件に直す。読み取れない指定（`from:` に壊れた鍵など）は、
- * ふつうの言葉として扱う —— 打っている途中に消えてしまわないように。
- */
-export const parseSearchQuery = (text: string): SearchQuery => {
-  const query = emptySearchQuery();
-  for (const token of text.trim().split(/\s+/)) {
-    if (token === "") continue;
-    // `-` だけ（や `--`）は除く指定にしない。打ち始めで消えないように。
-    if (token.startsWith("-") && token.length > 1 && token[1] !== "-") {
+/** 読み取れない指定も、本文を検索する言葉として残す。 */
+const parseSearchLine = (query: SearchQuery, tokens: string[]): void => {
+  const words: string[] = [];
+  for (const token of tokens) {
+    if (token === "-") continue;
+    if (startsExclusion(token)) {
       excludeToken(query, token.slice(1));
       continue;
     }
@@ -143,7 +143,7 @@ export const parseSearchQuery = (text: string): SearchQuery => {
         }
         const pubkey = toPubkey(value);
         if (!pubkey) {
-          query.words.push(token);
+          words.push(token);
           break;
         }
         // follows と個人が混在しても、書いた順に結果が変わらないようにする。
@@ -156,52 +156,72 @@ export const parseSearchQuery = (text: string): SearchQuery => {
       case "until": {
         const seconds = toSeconds(value);
         if (seconds !== undefined) query[matched.field] = seconds;
-        else query.words.push(token);
+        else words.push(token);
         break;
       }
       case "kinds": {
         const kind = Number.parseInt(value, 10);
         if (Number.isInteger(kind) && kind >= 0) query.kinds.push(kind);
-        else query.words.push(token);
+        else words.push(token);
         break;
       }
       case "hashtags": {
         // 小文字を SHOULD とする決まりに合わせる（`t` タグと同じ扱い）。
         const tag = value.toLowerCase();
         if (tag.length > 0) query.hashtags.push(tag);
-        else query.words.push(token);
+        else words.push(token);
         break;
       }
       default:
-        query.words.push(token);
+        words.push(token);
     }
+  }
+  if (words.length > 0) query.wordLines.push(words.join(" "));
+};
+
+export const parseSearchQuery = (text: string): SearchQuery => {
+  const query = emptySearchQuery();
+  for (const rawLine of text.split(/\r\n?|\n/)) {
+    const line = rawLine.trim();
+    if (line === "") continue;
+    if (startsExclusion(line)) {
+      const excluded = line.slice(1).trim();
+      if (excluded !== "") excludeToken(query, excluded.replace(/\s+/g, " "));
+      continue;
+    }
+    parseSearchLine(query, line.split(/\s+/));
   }
   return query;
 };
 
 /** 条件を、打った形に戻す。フォームで触った結果を入力欄へ返すのに使う。 */
-export const formatSearchQuery = (query: SearchQuery): string =>
-  [
-    ...query.words,
-    ...query.excludeWords.map((word) => `-${word}`),
+export const formatSearchQuery = (query: SearchQuery): string => {
+  const [first, ...rest] = query.wordLines;
+  const firstLine = [
+    ...(first ? [first] : []),
     ...query.hashtags.map((tag) => `#${tag}`),
-    ...query.excludeHashtags.map((tag) => `-#${tag}`),
     ...(query.from ? [`from:${query.from}`] : []),
-    ...query.excludeFrom.map((pubkey) => `-from:${pubkey}`),
     ...(query.to ? [`to:${query.to}`] : []),
-    ...query.excludeTo.map((pubkey) => `-to:${pubkey}`),
     ...(query.since !== undefined ? [`since:${fromSeconds(query.since)}`] : []),
     ...(query.until !== undefined ? [`until:${fromSeconds(query.until)}`] : []),
     ...query.kinds.map((kind) => `kind:${kind}`),
-    ...(query.excludeBots ? ["-is:bot"] : []),
   ].join(" ");
+  return [
+    ...(firstLine ? [firstLine, ...rest] : rest),
+    ...query.excludeWords.map((word) => `- ${word}`),
+    ...query.excludeHashtags.map((tag) => `-#${tag}`),
+    ...query.excludeFrom.map((pubkey) => `-from:${pubkey}`),
+    ...query.excludeTo.map((pubkey) => `-to:${pubkey}`),
+    ...(query.excludeBots ? ["-is:bot"] : []),
+  ].join("\n");
+};
 
 /**
  * 何も指定していないか。空のまま検索しても意味が無いので、送る前に見る。
  * 除く指定だけでは探すものが決まらないので、空とみなす。
  */
 export const isEmptySearchQuery = (query: SearchQuery): boolean =>
-  query.words.length === 0 &&
+  query.wordLines.length === 0 &&
   query.hashtags.length === 0 &&
   query.kinds.length === 0 &&
   query.from === undefined &&
@@ -210,23 +230,27 @@ export const isEmptySearchQuery = (query: SearchQuery): boolean =>
   query.until === undefined;
 
 /** リレーへ送る形（NIP-50 の `search` と、ふつうの絞り込み）。 */
-export const searchFilter = (
+export const searchFilters = (
   query: SearchQuery,
   followees: readonly string[] = [],
-) => ({
-  kinds: query.kinds.length > 0 ? query.kinds : [1],
-  ...(query.words.length > 0 ? { search: query.words.join(" ") } : {}),
-  ...(query.hashtags.length > 0 ? { "#t": query.hashtags } : {}),
-  ...(query.from
-    ? {
-        authors:
-          query.from === "follows" ? [...new Set(followees)] : [query.from],
-      }
-    : {}),
-  ...(query.to ? { "#p": [query.to] } : {}),
-  ...(query.since !== undefined ? { since: query.since } : {}),
-  ...(query.until !== undefined ? { until: query.until } : {}),
-});
+) => {
+  const filter = {
+    kinds: query.kinds.length > 0 ? query.kinds : [1],
+    ...(query.hashtags.length > 0 ? { "#t": query.hashtags } : {}),
+    ...(query.from
+      ? {
+          authors:
+            query.from === "follows" ? [...new Set(followees)] : [query.from],
+        }
+      : {}),
+    ...(query.to ? { "#p": [query.to] } : {}),
+    ...(query.since !== undefined ? { since: query.since } : {}),
+    ...(query.until !== undefined ? { until: query.until } : {}),
+  };
+  return query.wordLines.length > 0
+    ? [...new Set(query.wordLines)].map((search) => ({ ...filter, search }))
+    : [filter];
+};
 
 /** 除く指定があるか。無ければ、届いた結果をふるう手間を省ける。 */
 export const hasSearchExclusions = (query: SearchQuery): boolean =>
@@ -238,7 +262,7 @@ export const hasSearchExclusions = (query: SearchQuery): boolean =>
 
 /** 全角・半角や大文字・小文字の違いで取りこぼさないよう、比べる前にそろえる。 */
 const normalize = (text: string): string =>
-  text.normalize("NFKC").toLowerCase();
+  text.normalize("NFKC").toLowerCase().replace(/\s+/g, " ");
 
 /**
  * 届いた結果を、除く指定で残すか決める。`isBot` はその人が bot と名乗って
