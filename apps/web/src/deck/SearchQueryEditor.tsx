@@ -26,6 +26,7 @@ import SearchForm from "./SearchForm";
 const SearchQueryEditor: Component<{
   text: string;
   signedIn: boolean;
+  label?: string;
   onChange: (text: string) => void;
   /** 入力欄に自動で焦点を当てる（開いてすぐ打ち始める場所で使う）。 */
   autofocus?: boolean;
@@ -113,7 +114,7 @@ const SearchQueryEditor: Component<{
         fieldRef={(el) => {
           input = el;
         }}
-        label={t("deck.searchQuery.label")}
+        label={props.label ?? t("deck.searchQuery.label")}
         placeholder={t("deck.searchQuery.placeholder")}
         hint={t("deck.searchQuery.hint")}
         completion={sources}
