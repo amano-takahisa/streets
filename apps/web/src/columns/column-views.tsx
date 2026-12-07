@@ -339,6 +339,7 @@ const COLUMN_VIEWS: { [K in ColumnKind]: ColumnView<ColumnSourceOf<K>> } = {
       const patch = usePatch(() => props.column);
       return (
         <SearchQueryEditor
+          label={t("columns.views.settings.searchQuery")}
           text={props.source.query}
           signedIn={props.signedIn}
           // 打つたびに購読し直すと、やり取りが増えて画面もちらつく。

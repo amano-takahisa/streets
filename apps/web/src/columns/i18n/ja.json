@@ -179,6 +179,7 @@
     "settings": {
       "relays": "購読するリレー",
       "relaysTitle": "リレー（{{ count }}）",
+      "searchQuery": "検索の条件",
       "timeslip": "この日時から過去へさかのぼる",
       "timeslipInput": "さかのぼり始める日時"
     },
