@@ -190,3 +190,31 @@ test("再読み込みしても、戻るで下の画面を閉じない", async ({
     page.getByRole("button", { name: "メニューを開く" }),
   ).toBeVisible();
 });
+
+test("最後の戻るを取り消してから、もう一度戻って Streets を離れる", async ({
+  page,
+  openApp,
+  signIn,
+}) => {
+  await page.goto("about:blank#before");
+  await openApp();
+  await signIn();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const url = page.url();
+  const messages: string[] = [];
+  page.on("dialog", async (dialog) => {
+    messages.push(dialog.message());
+    if (messages.length === 1) await dialog.dismiss();
+    else await dialog.accept();
+  });
+  await page.goBack();
+  await expect.poll(() => messages.length).toBe(1);
+  expect(page.url()).toBe(url);
+  await openSettings(page);
+  await page.goBack();
+  await expect(page.getByRole("dialog", { name: "設定" })).toBeHidden();
+  expect(messages).toEqual(["Streets を閉じますか？"]);
+  await page.goBack();
+  await expect(page).toHaveURL("about:blank#before");
+  expect(messages).toHaveLength(2);
+});
