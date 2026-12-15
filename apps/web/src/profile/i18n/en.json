@@ -39,7 +39,10 @@
     "setStatus": "Set a status",
     "showFollowees": "View following",
     "followees": "Following",
-    "showFollowers": "View followers"
+    "showFollowers": "View followers",
+    "copyNpub": "Copy npub",
+    "npubCopied": "npub copied",
+    "npubCopyFailed": "Couldn't copy the npub"
   },
   "list": {
     "count": {

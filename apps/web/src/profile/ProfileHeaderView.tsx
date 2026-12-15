@@ -1,8 +1,16 @@
 import { BANNER_MAX_EDGE } from "@streets/core/media/display-size";
 import { parseContent } from "@streets/core/nostr/content";
+import { encodeBech32 } from "@streets/core/nostr/nip19";
 import { type Profile, shortNpub } from "@streets/core/nostr/profile";
-import { type Component, type JSX, Show, createSignal } from "solid-js";
+import {
+  type Component,
+  type JSX,
+  Show,
+  createMemo,
+  createSignal,
+} from "solid-js";
 import { useEventActions } from "../actions";
+import { useAppWindow } from "../app-window";
 import { t } from "../i18n/locale";
 import { createDisplayImage } from "../media/display-image";
 import { ProfileName, ProfileText } from "../note/Name";
@@ -10,9 +18,11 @@ import NoteText from "../note/NoteText";
 import { useProfileDetails } from "../note/use-profile";
 import { useUserStatuses } from "../status/use-user-statuses";
 import { UserStatusBubble } from "../status/UserStatusView";
+import { notifyError, notifySuccess } from "../toast";
 import { useDispatch } from "../ui-events";
 import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
+import IconButton from "../ui/IconButton";
 import FollowButton from "./FollowButton";
 import FollowsYouBadge from "./FollowsYouBadge";
 import Nip05Badge from "./Nip05Badge";
@@ -36,6 +46,44 @@ const Count: Component<{
     <span class="c-secondary">{props.label}</span>
   </button>
 );
+
+const NpubLine: Component<{ pubkey: string }> = (props) => {
+  // リレー由来の pubkey は 32 バイトの hex とは限らない。bech32 化できなければ行を出さない。
+  const npub = createMemo(() => {
+    try {
+      return encodeBech32("npub", props.pubkey);
+    } catch {
+      return undefined;
+    }
+  });
+  const appWindow = useAppWindow();
+  const copy = (value: string) => {
+    void appWindow.navigator.clipboard.writeText(value).then(
+      () => notifySuccess(t("profile.header.npubCopied")),
+      (cause) => notifyError(cause, t("profile.header.npubCopyFailed")),
+    );
+  };
+  return (
+    <Show when={npub()}>
+      {(value) => (
+        <div class="mt-1 flex min-w-0 items-center gap-1">
+          <code
+            class="c-secondary min-w-0 truncate text-caption"
+            title={value()}
+          >
+            {value().slice(0, 8)}...{value().slice(-3)}
+          </code>
+          <IconButton
+            size="sm"
+            icon="i-material-symbols:content-copy-outline-rounded"
+            label={t("profile.header.copyNpub")}
+            onClick={() => copy(value())}
+          />
+        </div>
+      )}
+    </Show>
+  );
+};
 
 /**
  * プロフィールの見た目。ユーザーのカラムの先頭と、設定での書きかけの見本が同じ
@@ -115,6 +163,7 @@ export const ProfileHeaderCard: Component<{
             {props.badge}
           </div>
           {props.nip05}
+          <NpubLine pubkey={props.pubkey} />
         </div>
         <Show when={props.profile?.about}>
           {(about) => (
