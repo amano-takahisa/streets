@@ -17,15 +17,34 @@
   </p>
 </div>
 
-**Streets Personal** は [Streets](https://github.com/eyemono-moe/streets) の非公式フォークです。[個人版についての報告](https://github.com/amano-takahisa/streets/issues)はこちらへお願いします。
+**Streets Personal** は、[Streets](https://github.com/eyemono-moe/streets) を個人向けにカスタマイズした非公式フォークです。不具合の報告や機能の提案は、[このリポジトリの Issues](https://github.com/amano-takahisa/streets/issues) にお寄せください。
 
-ホームでフォローしている人ごとの表示件数を選べます。本家と同じアカウントを使うとデッキ設定を共有し、本家でデッキを保存したときにこの件数が「制限なし」に戻ることがあります。プロフィールの名刺を非表示にする設定も追加しています。
+### 個人版でできること
 
-GitHub Pages 版はブラウザからリレーへ接続します。リンクは通常のリンクとして表示し、アイコンは画像の配信元から読み込みます。カスタム絵文字の新規生成と、投稿の共有 URL ごとのリンクプレビュー生成には Cloudflare Worker が必要です。
+- ホームに表示する投稿を、1 人あたり最新の何件までにするか設定できます。
+- ブラウザの「戻る」で、開いているパネルやダイアログを閉じられます。
+- カラムのタイトルに、通常の絵文字やカスタム絵文字を付けられます。
+- 検索条件を複数行に分けて入力し、検索から除外する語も指定できます。
 
-### 上流への追従
+**本家と同じアカウントを使う場合**は、デッキの設定が両方で共有されます。本家でデッキを保存すると、個人版で設定した投稿数の上限が「制限なし」に戻ることがあります。
 
-公開元は `personal` です。`personal` には各 `feat/*` のマージコミットだけを載せ、コミットを直接積みません。毎日と手動実行時に本家の `main` を確認し、[取り込む機能の一覧](.github/personal-features.txt) の順に各ブランチをマージし直します。fork の説明・flake・公開設定は `feat/fork-description` にまとめます。本家への PR は対応する `feat/*` から作り、採用された機能は一覧から外します。日次実行は日本時間 4:23 に予定されています。手動では Actions の「Personal Pages」から実行できます。競合や検証失敗は実行ログで確認できます。上流のワークフロー変更を取り込む push が権限不足で拒否された場合は、この fork に限定して Contents と Workflows の読み書きを許可したトークンを Actions secret `PERSONAL_SYNC_TOKEN` に登録し、再実行してください。
+### GitHub Pages 版の制限
+
+GitHub Pages 版では、ブラウザがリレーに直接接続し、アイコン画像も配信元から直接読み込みます。投稿内のリンクはプレビューなしで表示します。カスタム絵文字の新規作成と、投稿を共有したときのリンクプレビューの生成には Cloudflare Worker が必要です。
+
+<details>
+<summary>開発者向けの情報（ブランチ構成と本家との同期）</summary>
+
+GitHub Pages には `personal` ブランチの内容を公開します。`personal` には直接コミットせず、本家の `main` を起点に、[機能ブランチの一覧](.github/personal-features.txt)に沿って順番にマージします。
+
+- 機能ごとに `feat/*` ブランチを作り、本家へのプルリクエストもそのブランチから送ります。本家に取り込まれた機能は一覧から外します。
+- 個人版の説明、Nix の開発環境、GitHub Pages の公開設定は `feat/fork-description` で管理します。
+
+GitHub Actions の「Personal Pages」は、毎日午前 4 時 23 分（日本時間）に本家の更新を確認するよう設定しています。Actions タブから手動でも実行できます。更新があると、`personal` を作り直し、検証とビルドに成功したら公開します。
+
+マージの競合や検証エラーが起きた場合は、Actions の実行ログを確認してください。本家のワークフローの変更を取り込む際に、権限不足で push が拒否された場合は、このリポジトリに限って Contents と Workflows の読み書きを許可したトークンを、Actions のシークレット `PERSONAL_SYNC_TOKEN` に登録して再実行してください。
+
+</details>
 
 ![Streets screenshot](/.github/assets/screenshot.png)
 
