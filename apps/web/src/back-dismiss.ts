@@ -19,6 +19,23 @@ type Layer = {
   close: () => void;
 };
 
+const EXIT = "streets:exit";
+type ExitConfirmation = { confirm: () => boolean; onCloseBlocked: () => void };
+let exitConfirmation: ExitConfirmation | undefined;
+
+// popstate は移動後に届く。最初の画面の直前にだけ確認用の履歴を置き、
+// 一時カラムなどルーターが積んだ履歴はそのまま戻れるようにする。
+export const enableExitConfirmation = (options: ExitConfirmation) => {
+  if (!navigator.maxTouchPoints) return;
+  exitConfirmation = options;
+  if (history.state?.[EXIT] === "active") return;
+  const state = history.state;
+  // 戻った時点の length には、閉じたパネルの「進む」履歴も含まれる。
+  const start = history.length === 1 ? "first" : "start";
+  history.replaceState({ ...state, [EXIT]: start }, "");
+  history.pushState({ ...state, [EXIT]: "active" }, "");
+};
+
 const KEY = "streets:back";
 
 const layers: Layer[] = [];
@@ -104,6 +121,19 @@ const onPopState = (event: PopStateEvent) => {
     navigating = false;
     queueSync();
     return;
+  }
+  const exit = event.state?.[EXIT];
+  if (exitConfirmation && (exit === "start" || exit === "first")) {
+    if (!layers.length && exitConfirmation.confirm()) {
+      if (exit === "start") {
+        history.back();
+        return;
+      }
+      window.close();
+      if (window.closed) return;
+      exitConfirmation.onCloseBlocked();
+    }
+    history.pushState({ ...event.state, [EXIT]: "active" }, "");
   }
   const target = tokensOf(event.state);
   const desired = layers.map((layer) => layer.token);

@@ -1,4 +1,6 @@
 {
+  "confirmExit": "Streets を閉じますか？",
+  "closeTab": "ブラウザでこのタブを閉じてください。",
   "writeLabel": {
     "post": "投稿",
     "reply": "返信",

@@ -1,4 +1,6 @@
 {
+  "confirmExit": "Leave Streets?",
+  "closeTab": "Please close this tab in your browser.",
   "writeLabel": {
     "post": "Post",
     "reply": "Reply",
