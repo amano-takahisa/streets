@@ -203,6 +203,11 @@ test("最後の戻るを取り消してから、もう一度戻って Streets �
   const url = page.url();
   const messages: string[] = [];
   page.on("dialog", async (dialog) => {
+    // 終了を承認した後に、未保存の書き込みなどでブラウザも離脱を確認することがある。
+    if (messages.length === 2 && dialog.type() === "beforeunload") {
+      await dialog.accept();
+      return;
+    }
     messages.push(dialog.message());
     if (messages.length === 1) await dialog.dismiss();
     else await dialog.accept();
@@ -216,5 +221,8 @@ test("最後の戻るを取り消してから、もう一度戻って Streets �
   expect(messages).toEqual(["Streets を閉じますか？"]);
   await page.goBack();
   await expect(page).toHaveURL("about:blank#before");
-  expect(messages).toHaveLength(2);
+  expect(messages).toEqual([
+    "Streets を閉じますか？",
+    "Streets を閉じますか？",
+  ]);
 });
