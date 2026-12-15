@@ -50,10 +50,11 @@ if [[ -n "$history" ]]; then
       2)
         [[ ${#personal_commits[@]} == 0 ]] ||
           fail "個人用コミットの後にマージがあります: $commit"
-        # 自動同期を入れる前に作った 2 件にはトレーラーがない。
+        # トレーラーがない過去のマージはコミット ID から特定する。
         case "$commit" in
           5d729823745429d0c16a71481658afb68e1f94f4) feature=feat/posts-per-author ;;
           6fb558fda42ee311cb83a5b78aecd6b3507fe2c9) feature=feat/hover-card-toggle ;;
+          1435d91fc42e1f48fdcf7202f0e04b92188f222a) feature=feat/profile-npub ;;
           *) feature=$(git show -s --format='%(trailers:key=Streets-Personal-Feature,valueonly,unfold)' "$commit") ;;
         esac
         [[ "$feature" == feat/* ]] && git check-ref-format "refs/heads/$feature" ||
