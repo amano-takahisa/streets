@@ -19,7 +19,7 @@ import {
   columnWidthPatch,
   columnWidthPreset,
   columnWidthPx,
-  isColumnIcon,
+  parseColumnIcon,
 } from "@streets/core/deck/deck";
 import type { RelayListState } from "@streets/core/settings/relay-list-state";
 import {
@@ -31,11 +31,14 @@ import {
 } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { columnView } from "../columns/column-views";
-import { EmojiPicker } from "../emoji/lazy-emoji-picker";
-import PickerSurface from "../emoji/PickerSurface";
+import { useEmojiLookup } from "../emoji/custom-emojis";
+import EmojiMakerPicker from "../emoji/EmojiMakerPicker";
+import { emojiKey } from "../emoji/recent-emoji";
 import { t } from "../i18n/locale";
+import { notifyError } from "../toast";
 import { useDispatch } from "../ui-events";
 import Button from "../ui/Button";
+import IconButton from "../ui/IconButton";
 import SegmentedControl from "../ui/SegmentedControl";
 import Slider from "../ui/Slider";
 import Switch from "../ui/Switch";
@@ -80,11 +83,22 @@ const ColumnSettings: Component<{
 }> = (props) => {
   const dispatch = useDispatch();
   const show = () => columnShow(props.column);
-  const [iconInput, setIconInput] = createSignal(props.column.icon ?? "");
-  createEffect(() => setIconInput(props.column.icon ?? ""));
+  const lookup = useEmojiLookup();
+  const customIcon = () => {
+    const icon = props.column.icon;
+    return typeof icon === "object" ? icon : undefined;
+  };
+  const savedIcon = () => {
+    const icon = props.column.icon;
+    return typeof icon === "object" ? `:${icon.shortcode}:` : (icon ?? "");
+  };
+  const [iconInput, setIconInput] = createSignal(savedIcon());
+  createEffect(() => setIconInput(savedIcon()));
   const normalizedIcon = () => iconInput().trim();
+  const resolveIcon = (value: string) =>
+    value === savedIcon() ? props.column.icon : parseColumnIcon(value, lookup);
   const iconError = () =>
-    normalizedIcon() !== "" && !isColumnIcon(normalizedIcon());
+    normalizedIcon() !== "" && !resolveIcon(normalizedIcon());
   const patch = (patch: ColumnPatch) =>
     dispatch({ type: "deck/patch-column", id: props.column.id, patch });
   // 動かしている間はカラムの幅を変えない。この欄はカラムの右に開くので、幅に合わせて
@@ -105,37 +119,62 @@ const ColumnSettings: Component<{
           onInput={(icon) => {
             setIconInput(icon);
             const normalized = icon.trim();
-            if (normalized === "" || isColumnIcon(normalized)) {
-              patch({ icon: normalized || undefined });
+            const next = resolveIcon(normalized);
+            if (normalized === "" || next) {
+              patch({ icon: next });
             }
           }}
           onBlur={() => setIconInput(normalizedIcon())}
           error={iconError() ? t("deck.columnSettings.iconError") : undefined}
           placeholder={t("deck.columnSettings.iconPlaceholder")}
           trailing={
-            <PickerSurface
-              title={t("deck.columnSettings.iconPicker")}
-              trigger={(trigger) => (
-                <Button {...trigger()} variant="secondary" size="sm">
-                  {t("deck.columnSettings.iconPicker")}
-                </Button>
-              )}
-              placement="bottom-start"
-            >
-              {(close, layout) => (
-                <EmojiPicker
-                  layout={layout}
-                  customGroups={[]}
-                  unicodeOnly
-                  onSelect={(emoji) => {
-                    if (emoji.kind === "unicode") {
-                      patch({ icon: emoji.char });
-                      close();
-                    }
-                  }}
-                />
-              )}
-            </PickerSurface>
+            <>
+              <Show when={customIcon()?.url} keyed>
+                {(url) => (
+                  <img
+                    class="size-4.5 object-contain"
+                    src={url}
+                    alt=""
+                    referrerpolicy="no-referrer"
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                    }}
+                  />
+                )}
+              </Show>
+              <EmojiMakerPicker
+                title={t("deck.columnSettings.iconPicker")}
+                verb="column"
+                trigger={(trigger) => (
+                  <IconButton
+                    {...trigger()}
+                    size="sm"
+                    icon="i-material-symbols:add-reaction-outline-rounded"
+                    label={t("deck.columnSettings.iconPicker")}
+                  />
+                )}
+                onSelect={(emoji) => {
+                  const value = emojiKey(emoji);
+                  const icon = parseColumnIcon(value, () =>
+                    emoji.kind === "custom" ? emoji.url : undefined,
+                  );
+                  if (!icon) {
+                    notifyError(new Error(t("deck.columnSettings.iconError")));
+                    return;
+                  }
+                  setIconInput(value);
+                  patch({ icon });
+                }}
+                onMake={(spec, shortcode) =>
+                  dispatch({
+                    type: "deck/make-column-icon",
+                    id: props.column.id,
+                    spec,
+                    shortcode,
+                  })
+                }
+              />
+            </>
           }
         />
       </Field>

@@ -10,6 +10,7 @@ import { For, type JSX, createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ColumnHeader } from "../columns/ColumnHeader";
+import emojiUrl from "../storybook/emoji-fixture.svg";
 import { EventSceneProvider } from "../storybook/EventScene";
 import { createStoryAuthor } from "../storybook/story-events";
 import { Mediates, type UiEvent, useDispatch } from "../ui-events";
@@ -38,13 +39,23 @@ const columns: ColumnDef[] = [
     icon: "👩‍🚀",
     source: { kind: "search", query: "#nostr" },
   },
-  { id: "notifications", title: "通知", source: { kind: "notifications" } },
+  {
+    id: "notifications",
+    title: "通知",
+    icon: { shortcode: "neko", url: emojiUrl },
+    source: { kind: "notifications" },
+  },
   {
     id: "friend",
     title: "ともだち",
     source: { kind: "user", pubkey: friend.pubkey },
   },
-  { id: "bookmarks", title: "ブックマーク", source: { kind: "bookmarks" } },
+  {
+    id: "bookmarks",
+    title: "ブックマーク",
+    icon: { shortcode: "missing", url: "https://example.invalid/missing.png" },
+    source: { kind: "bookmarks" },
+  },
 ];
 
 /** 一覧が長くて、送らないと入りきらない。題名が長いものも混ぜる。 */

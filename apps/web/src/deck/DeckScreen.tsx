@@ -34,6 +34,7 @@ import {
 import { browseTargetIn, welcomeColumn } from "@streets/core/deck/guest-deck";
 import { loopStrip } from "@streets/core/deck/strip-loop";
 import { TEMP_COLUMN_ID, tempColumnFor } from "@streets/core/deck/temp-column";
+import { defaultShortcode } from "@streets/core/emoji-maker/url";
 import { effectiveBlossomServers } from "@streets/core/media/blossom";
 import { parseNip96Servers } from "@streets/core/media/nip96";
 import { uploadServers } from "@streets/core/media/upload-servers";
@@ -93,6 +94,8 @@ import {
 import { setDiagnostics } from "../devtools/diagnostics";
 import { CustomEmojisMediator } from "../emoji/custom-emojis";
 import { preloadEmojiPicker } from "../emoji/lazy-emoji-picker";
+import { requestEmoji } from "../emoji/maker/api";
+import { rememberEmoji } from "../emoji/recent-emoji";
 import { errorReport, setErrorReport } from "../error-report-setting";
 import { fallbackRelays, setFallbackRelays } from "../fallback-relay-setting";
 import { setLocalePreference, t } from "../i18n/locale";
@@ -814,6 +817,10 @@ const DeckScreen: Component<{
   );
   onCleanup(() => untrack(pipWindow)?.close());
 
+  // 生成中に別の絵文字を選んだとき、遅れて届いた画像で上書きしない。
+  const pendingIcons = new Map<string, Promise<string>>();
+  onCleanup(() => pendingIcons.clear());
+
   const handle = (event: UiEvent): boolean => {
     switch (event.type) {
       case "column-part/set-open":
@@ -872,7 +879,35 @@ const DeckScreen: Component<{
       case "deck/add-column":
         addColumn(event.column);
         return true;
+      case "deck/make-column-icon": {
+        const deckId = currentDeck()?.id;
+        if (!deckId) return true;
+        const { id, spec } = event;
+        const shortcode = event.shortcode ?? defaultShortcode(spec);
+        const pending = requestEmoji(spec);
+        pendingIcons.set(id, pending);
+        pending.then(
+          (url) => {
+            if (pendingIcons.get(id) !== pending) return;
+            pendingIcons.delete(id);
+            const icon = { shortcode, url };
+            rememberEmoji({ kind: "custom", ...icon });
+            deckStore.update((set) =>
+              updateDeckIn(set, deckId, (deck) =>
+                updateColumnIn(deck, id, { icon }),
+              ),
+            );
+          },
+          (cause: unknown) => {
+            if (pendingIcons.get(id) !== pending) return;
+            pendingIcons.delete(id);
+            notifyError(cause, t("emoji.write.makeFailed"));
+          },
+        );
+        return true;
+      }
       case "deck/patch-column":
+        if ("icon" in event.patch) pendingIcons.delete(event.id);
         updateDeck((deck) => updateColumnIn(deck, event.id, event.patch));
         return true;
       case "deck/pop-out": {
@@ -906,6 +941,7 @@ const DeckScreen: Component<{
         pipWindow()?.close();
         return true;
       case "deck/remove-column":
+        pendingIcons.delete(event.id);
         updateDeck((deck) => removeColumnFrom(deck, event.id));
         applyUi({ type: "deck/column-removed", id: event.id });
         return true;

@@ -1,5 +1,5 @@
 import type { ColumnDef } from "@streets/core/deck/deck";
-import { type Component, Show } from "solid-js";
+import { type Component, Show, createSignal } from "solid-js";
 import { columnView } from "../columns/column-views";
 import { useProfile } from "../note/use-profile";
 import Avatar from "../ui/Avatar";
@@ -15,12 +15,20 @@ const ColumnIcon: Component<{
   /** 人のアイコンの大きさと角（`size-6 rounded-1.5` など）。 */
   avatarClass: string;
 }> = (props) => {
+  const [failedUrl, setFailedUrl] = createSignal<string>();
+  const icon = () => {
+    const value = props.column.icon;
+    return typeof value === "object" && value.url === failedUrl()
+      ? undefined
+      : value;
+  };
   const person = () =>
     columnView(props.column.source).avatar?.(props.column.source);
   const profile = useProfile(person);
   return (
     <Show
-      when={props.column.icon}
+      when={icon()}
+      keyed
       fallback={
         <Show
           when={person()}
@@ -41,14 +49,26 @@ const ColumnIcon: Component<{
         </Show>
       }
     >
-      {(icon) => (
-        <span
-          class={`grid shrink-0 place-items-center text-body ${props.class}`}
-          aria-hidden="true"
-        >
-          {icon()}
-        </span>
-      )}
+      {(value) =>
+        typeof value === "string" ? (
+          <span
+            class={`grid shrink-0 place-items-center text-body ${props.class}`}
+            aria-hidden="true"
+          >
+            {value}
+          </span>
+        ) : (
+          <img
+            src={value.url}
+            alt={`:${value.shortcode}:`}
+            class={`shrink-0 object-contain ${props.class}`}
+            draggable={false}
+            data-no-touch-menu
+            referrerpolicy="no-referrer"
+            onError={() => setFailedUrl(value.url)}
+          />
+        )
+      }
     </Show>
   );
 };

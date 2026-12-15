@@ -186,6 +186,12 @@ export type DeckEvent =
   | { type: "deck/move-column"; id: string; direction: -1 | 1 }
   /** 足す。id は裁定する段が振り直す（重ねた段の id は中身から作ってあり衝突する）。 */
   | { type: "deck/add-column"; column: ColumnDef }
+  | {
+      type: "deck/make-column-icon";
+      id: string;
+      spec: EmojiSpec;
+      shortcode?: string;
+    }
   | { type: "deck/patch-column"; id: string; patch: ColumnPatch }
   | { type: "deck/remove-column"; id: string }
   /** ピクチャーインピクチャーに出す。押した操作の中で届く。 */
