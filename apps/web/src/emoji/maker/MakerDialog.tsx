@@ -113,8 +113,8 @@ const Field: Component<{ label: string; children: unknown }> = (props) => (
 /** 送る・登録するときの名前と、自分の絵文字に足すか。 */
 export type MakerSubmit = { shortcode: string; register: boolean };
 
-/** 作ったものをどうするか。リアクションとして送るか、本文に入れるか。 */
-export type MakerVerb = "send" | "insert";
+/** 作ったものをどうするか。リアクション、本文への挿入、カラムの印から選ぶ。 */
+export type MakerVerb = "send" | "insert" | "column";
 
 export const MakerEditor: Component<{
   initialText: string;
