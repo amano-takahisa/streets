@@ -66,9 +66,7 @@ describe("loadDeckSet / saveDeckSet", () => {
     ]);
     expect(loadDeckSet(saveDeckSet(set))).toEqual(set);
     expect(
-      parseColumnIcon(":neko:", (name) =>
-        name === "neko" ? icon.url : undefined,
-      ),
+      parseColumnIcon(":neko:", (name) => (name === "neko" ? icon : undefined)),
     ).toEqual(icon);
     expect(parseColumnIcon(":unknown:", () => undefined)).toBeUndefined();
   });
