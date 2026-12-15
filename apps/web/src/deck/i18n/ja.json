@@ -311,7 +311,7 @@
   },
   "columnSettings": {
     "icon": "タイトルの絵文字",
-    "iconPlaceholder": "絵文字を入力または貼り付け",
+    "iconPlaceholder": "絵文字または :名前:",
     "iconPicker": "絵文字を選ぶ",
     "iconError": "絵文字を 1 つ入力してください",
     "width": "幅",

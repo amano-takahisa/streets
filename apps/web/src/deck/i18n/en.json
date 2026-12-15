@@ -311,7 +311,7 @@
   },
   "columnSettings": {
     "icon": "Title emoji",
-    "iconPlaceholder": "Type or paste an emoji",
+    "iconPlaceholder": "Emoji or :shortcode:",
     "iconPicker": "Choose emoji",
     "iconError": "Enter one emoji",
     "width": "Width",

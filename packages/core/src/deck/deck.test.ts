@@ -15,6 +15,7 @@ import {
   groupsActions,
   isColumnIcon,
   loadDeckSet,
+  parseColumnIcon,
   saveDeckSet,
 } from "./deck";
 
@@ -56,6 +57,33 @@ describe("loadDeckSet / saveDeckSet", () => {
     ]);
     // 捕まえる変異: 読み込みで捨てる（再読み込みの後、検索リレーにしか無い投稿が読めない）
     expect(loadDeckSet(saveDeckSet(opened))).toEqual(opened);
+  });
+
+  it("カスタム絵文字のカラム印は選んだ画像の URL も保存する", () => {
+    const icon = { shortcode: "neko", url: "https://example.invalid/cat.png" };
+    const set = setOf([
+      { id: "n", title: "通知", source: { kind: "notifications" }, icon },
+    ]);
+    expect(loadDeckSet(saveDeckSet(set))).toEqual(set);
+    expect(
+      parseColumnIcon(":neko:", (name) =>
+        name === "neko" ? icon.url : undefined,
+      ),
+    ).toEqual(icon);
+    expect(parseColumnIcon(":unknown:", () => undefined)).toBeUndefined();
+  });
+
+  it.each([
+    { shortcode: "", url: "https://example.invalid/cat.png" },
+    { shortcode: "neko", url: "data:text/plain,cat" },
+    { shortcode: "neko", url: "broken" },
+  ])("カスタム絵文字が不正でもカラムは残す %o", (icon) => {
+    const column = {
+      id: "n",
+      title: "通知",
+      source: { kind: "notifications" },
+    };
+    expect(columnsOf(rawOf([{ ...column, icon }]))).toEqual([column]);
   });
 
   it("複合絵文字のカラム印を読み戻せる", () => {

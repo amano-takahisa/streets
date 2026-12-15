@@ -1,9 +1,18 @@
 import { columnFacets } from "@streets/core/deck/column-kinds";
 import type { ColumnDef } from "@streets/core/deck/deck";
+import { defaultShortcode } from "@streets/core/emoji-maker/url";
 import { createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { StaticCustomEmojis } from "../emoji/custom-emojis";
+import { previewOf } from "../emoji/maker/preview";
+import emojiUrl from "../storybook/emoji-fixture.svg?no-inline";
 import { Mediates } from "../ui-events";
 import ColumnSettings from "./ColumnSettings";
+
+const custom = {
+  shortcode: "neko",
+  url: new URL(emojiUrl, location.href).href,
+};
 
 const base: ColumnDef = {
   id: "home",
@@ -20,18 +29,32 @@ const meta = {
       // それ以外（削除など）は Actions パネルへ流す。
       <Mediates
         handle={(event) => {
+          if (event.type === "deck/make-column-icon") {
+            const shortcode = event.shortcode ?? defaultShortcode(event.spec);
+            void previewOf(event.spec).then((preview) => {
+              if (preview.type === "image") {
+                setColumn((current) => ({
+                  ...current,
+                  icon: { shortcode, url: preview.src },
+                }));
+              }
+            });
+            return true;
+          }
           if (event.type !== "deck/patch-column") return false;
           setColumn((current) => ({ ...current, ...event.patch }));
           return true;
         }}
       >
-        <ColumnSettings
-          column={column()}
-          signedIn
-          facets={columnFacets(column())}
-          relayList={{ phase: "missing" }}
-          stretch={props.stretch}
-        />
+        <StaticCustomEmojis emojis={[custom]}>
+          <ColumnSettings
+            column={column()}
+            signedIn
+            facets={columnFacets(column())}
+            relayList={{ phase: "missing" }}
+            stretch={props.stretch}
+          />
+        </StaticCustomEmojis>
       </Mediates>
     );
   },
@@ -43,6 +66,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const 既定: Story = {};
+
+export const カスタム絵文字を設定: Story = {
+  args: { initial: { ...base, icon: custom } },
+};
 
 /** 複合絵文字を保存し、既定の印へ戻せる。 */
 export const 絵文字を設定: Story = {

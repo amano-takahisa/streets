@@ -1,8 +1,10 @@
 import * as v from "valibot";
+import type { EmojiLookup } from "../nostr/build/references";
 import { encodeBech32 } from "../nostr/nip19";
 import type { ReactionInput } from "../nostr/reaction";
 import type { RelayUrl } from "../relay/relay-connection";
 import { defaultReactionSchema } from "../settings/default-reaction";
+import type { CustomEmoji } from "../settings/emoji-list";
 import {
   type ColumnSource,
   TIMELINE_KINDS,
@@ -107,8 +109,8 @@ export type ColumnDef = {
    * 保存の形が空を許さないので、種類の名前を入れておく。
    */
   title: string;
-  /** タイトル横に使う Unicode 絵文字。未設定ならカラム種類の印を使う。 */
-  icon?: string;
+  /** タイトル横に使う Unicode 絵文字またはカスタム絵文字。未設定ならカラム種類の印を使う。 */
+  icon?: string | CustomEmoji;
   source: ColumnSource;
   width?: ColumnWidth;
   /** 段にない幅（px）。あれば `width` より優先する（`columnWidthPx`）。 */
@@ -149,6 +151,25 @@ export const isColumnIcon = (value: string): boolean => {
       value,
     )
   );
+};
+
+const customIconSchema = v.object({
+  shortcode: v.pipe(v.string(), v.nonEmpty()),
+  url: v.pipe(v.string(), v.url(), v.regex(/^https?:\/\//i)),
+});
+
+export const parseColumnIcon = (
+  value: string,
+  lookup: EmojiLookup,
+): ColumnDef["icon"] => {
+  if (isColumnIcon(value)) return value;
+  const shortcode = /^:([^:]+):$/.exec(value)?.[1];
+  if (!shortcode) return undefined;
+  const result = v.safeParse(customIconSchema, {
+    shortcode,
+    url: lookup(shortcode),
+  });
+  return result.success ? result.output : undefined;
 };
 
 export const columnLinkCards = (column: ColumnDef): LinkCardMode =>
@@ -277,7 +298,9 @@ const columnDefSchema = v.object({
   id: v.pipe(v.string(), v.minLength(1)),
   title: v.pipe(v.string(), v.minLength(1)),
   icon: v.fallback(
-    v.optional(v.pipe(v.string(), v.check(isColumnIcon))),
+    v.optional(
+      v.union([v.pipe(v.string(), v.check(isColumnIcon)), customIconSchema]),
+    ),
     undefined,
   ),
   source: columnSourceSchema,
