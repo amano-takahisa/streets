@@ -242,8 +242,7 @@ const normalize = (text: string): string =>
 
 /**
  * 届いた結果を、除く指定で残すか決める。`isBot` はその人が bot と名乗って
- * いるか（まだ分からなければ undefined）。分かるまでは残さない —— 出した後で
- * 消すと、読んでいる位置がずれる。
+ * いるか（まだ分からなければ undefined）。自己申告を確認できた人だけを除く。
  */
 export const passesSearchExclusions = (
   query: SearchQuery,
@@ -277,6 +276,6 @@ export const passesSearchExclusions = (
       return false;
     }
   }
-  if (query.excludeBots && isBot(event.pubkey) !== false) return false;
+  if (query.excludeBots && isBot(event.pubkey) === true) return false;
   return true;
 };
