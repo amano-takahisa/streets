@@ -3,3 +3,5 @@ feat/back-to-close-a-panel
 feat/fork-description
 feat/column-emoji
 feat/multiline-note-search
+feat/profile-npub
+feat/search-noise-filter
