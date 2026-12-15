@@ -156,7 +156,7 @@ const ColumnSettings: Component<{
                 onSelect={(emoji) => {
                   const value = emojiKey(emoji);
                   const icon = parseColumnIcon(value, () =>
-                    emoji.kind === "custom" ? emoji.url : undefined,
+                    emoji.kind === "custom" ? emoji : undefined,
                   );
                   if (!icon) {
                     notifyError(new Error(t("deck.columnSettings.iconError")));

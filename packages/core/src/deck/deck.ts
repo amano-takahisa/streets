@@ -1,10 +1,10 @@
 import * as v from "valibot";
 import type { EmojiLookup } from "../nostr/build/references";
+import type { CustomEmoji } from "../nostr/emoji";
 import { encodeBech32 } from "../nostr/nip19";
 import type { ReactionInput } from "../nostr/reaction";
 import type { RelayUrl } from "../relay/relay-connection";
 import { defaultReactionSchema } from "../settings/default-reaction";
-import type { CustomEmoji } from "../settings/emoji-list";
 import {
   type ColumnSource,
   TIMELINE_KINDS,
@@ -160,7 +160,7 @@ export const parseColumnIcon = (
   if (!shortcode) return undefined;
   const result = v.safeParse(customIconSchema, {
     shortcode,
-    url: lookup(shortcode),
+    url: lookup(shortcode)?.url,
   });
   return result.success ? result.output : undefined;
 };
