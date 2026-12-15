@@ -27,6 +27,7 @@ import {
 } from "@streets/core/deck/deck";
 import type { BookmarkRefs } from "@streets/core/nostr/bookmark";
 import type { RelayUrl } from "@streets/core/relay/relay-connection";
+import { isEncodedNote } from "@streets/core/search/column";
 import {
   hasSearchExclusions,
   parseSearchQuery,
@@ -325,10 +326,10 @@ const COLUMN_VIEWS: { [K in ColumnKind]: ColumnView<ColumnSourceOf<K>> } = {
               query().from === "follows" ? props.inputs.followees() : [],
             )
           }
-          filter={
-            hasSearchExclusions(query())
-              ? (event) => passesSearchExclusions(query(), event, isBot)
-              : undefined
+          filter={(event) =>
+            !isEncodedNote(event) &&
+            (!hasSearchExclusions(query()) ||
+              passesSearchExclusions(query(), event, isBot))
           }
         />
       );
