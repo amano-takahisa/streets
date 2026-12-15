@@ -107,7 +107,7 @@ export const SidePanelMotion: Component<{
         lazyMount
         unmountOnExit
         present={props.open}
-        class="motion-sheet absolute inset-0 flex bg-primary"
+        class="motion-sheet sheet-surface absolute inset-0 flex bg-primary"
       >
         {props.children}
       </Presence>
