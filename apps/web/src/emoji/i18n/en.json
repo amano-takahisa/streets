@@ -50,6 +50,10 @@
     "tooManyChars": "Up to {{ max }} characters (currently {{ count }})",
     "tooManyLines": "Up to {{ max }} lines",
     "submit": {
+      "column": {
+        "plain": "Set as column icon",
+        "register": "Save and set as column icon"
+      },
       "send": {
         "plain": "Send this",
         "register": "Save and send"
@@ -99,6 +103,7 @@
     "tooLong": "Custom emoji can be up to {{ max }} characters",
     "missingChars": "Some characters can't be drawn ({{ chars }})",
     "candidate": {
+      "column": "Set “{{ text }}” in {{ style }} style as the column icon",
       "send": "Send “{{ text }}” in {{ style }} style",
       "insert": "Insert “{{ text }}” in {{ style }} style"
     },

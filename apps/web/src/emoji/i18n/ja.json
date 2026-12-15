@@ -50,6 +50,10 @@
     "tooManyChars": "{{ max }} 字までです（いま {{ count }} 字）",
     "tooManyLines": "{{ max }} 行までです",
     "submit": {
+      "column": {
+        "plain": "カラムに設定",
+        "register": "登録してカラムに設定"
+      },
       "send": {
         "plain": "これで送る",
         "register": "登録して送る"
@@ -99,6 +103,7 @@
     "tooLong": "カスタム絵文字にできるのは {{ max }} 字までです",
     "missingChars": "描けない文字があります（{{ chars }}）",
     "candidate": {
+      "column": "{{ style }}で「{{ text }}」をカラムに設定",
       "send": "{{ style }}で「{{ text }}」を送る",
       "insert": "{{ style }}で「{{ text }}」を入れる"
     },
