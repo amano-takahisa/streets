@@ -39,7 +39,10 @@
     "setStatus": "ステータスを設定",
     "showFollowees": "フォローを見る",
     "followees": "フォロー",
-    "showFollowers": "フォロワーを見る"
+    "showFollowers": "フォロワーを見る",
+    "copyNpub": "npub をコピー",
+    "npubCopied": "npub をコピーしました",
+    "npubCopyFailed": "npub をコピーできませんでした"
   },
   "list": {
     "count": {
