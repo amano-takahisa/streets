@@ -192,7 +192,11 @@ import { ComposeFab, MobileTabBar, MobileTopBar, Sidebar } from "./Nav";
 import NewDeckPanel from "./NewDeckPanel";
 import { openPipWindow } from "./pip-window";
 import { relayListState } from "./relay-list";
-import { saveSearchExclusion, searchExclusion } from "./search-exclusion";
+import {
+  type SearchExclusion,
+  saveSearchExclusion,
+  searchExclusion,
+} from "./search-exclusion";
 import SearchPanel from "./SearchPanel";
 import SidePanel, { SidePanelMotion } from "./SidePanel";
 import UnreadableLink from "./UnreadableLink";
@@ -400,10 +404,10 @@ const DeckScreen: Component<{
   );
 
   // 足したカラムは右端に生える。そのままだと気づけないので端まで送る。
-  const addColumn = (column: ColumnDef, pattern?: string) => {
+  const addColumn = (column: ColumnDef, exclusion?: SearchExclusion) => {
     // 重ねた段の id は中身から作ってあり（`thread:…`）、同じものを 2 回足すと衝突する。
     const added = { ...column, id: crypto.randomUUID() };
-    if (pattern !== undefined) saveSearchExclusion(added.id, pattern);
+    if (exclusion) saveSearchExclusion(added.id, exclusion);
     const endOpen = startMeasure("column.open", "ui.column");
     whenColumnShows(added.id, () => endOpen({ kind: added.source.kind }));
     updateDeck((deck) => addColumnTo(deck, added));

@@ -9,9 +9,11 @@ import { createStore } from "solid-js/store";
 const legacyKey = "streets.v1.searchExclusion";
 const keyFor = (id?: string) =>
   id === undefined ? legacyKey + ".panel" : legacyKey + ".column." + id;
-const [changes, setChanges] = createStore<Record<string, string | undefined>>(
-  {},
-);
+
+export type SearchExclusion = { enabled: boolean; pattern: string };
+const [changes, setChanges] = createStore<
+  Record<string, SearchExclusion | undefined>
+>({});
 
 const read = (key: string) => {
   try {
@@ -21,28 +23,41 @@ const read = (key: string) => {
   }
 };
 
-// 旧設定は変更せず、個別に設定していない既存カラムの初期値として残す。
+// 以前の式は残し、スイッチを一度も設定していない場合は適用しない。
 const initial = read(legacyKey) ?? DEFAULT_SEARCH_EXCLUSION;
-export const searchExclusion = (id?: string) => {
+export const searchExclusion = (id?: string): SearchExclusion => {
   const key = keyFor(id);
-  return changes[key] ?? read(key) ?? initial;
+  return (
+    changes[key] ?? {
+      enabled: read(key + ".enabled") === "true",
+      pattern: read(key) ?? initial,
+    }
+  );
 };
 
 export const createSearchExclusion = (columnId?: () => string) => {
-  const pattern = createMemo(() => searchExclusion(columnId?.()));
-  const excludes = createMemo(() => createEventExclusion(pattern()));
-  return (event: NostrEvent) => excludes()(event);
+  const excludes = createMemo(() => {
+    const setting = searchExclusion(columnId?.());
+    return setting.enabled ? createEventExclusion(setting.pattern) : undefined;
+  });
+  return (event: NostrEvent) => excludes()?.(event) ?? false;
 };
 
 export const saveSearchExclusion = (
   id: string | undefined,
-  pattern: string | undefined,
+  setting: SearchExclusion | undefined,
 ) => {
   const key = keyFor(id);
-  setChanges(key, pattern);
+  // 検索パネルからカラムを作るとき、store のオブジェクトを共有しない。
+  setChanges(key, setting && { ...setting });
   try {
-    if (pattern === undefined) localStorage.removeItem(key);
-    else localStorage.setItem(key, pattern);
+    if (setting === undefined) {
+      localStorage.removeItem(key);
+      localStorage.removeItem(key + ".enabled");
+    } else {
+      localStorage.setItem(key, setting.pattern);
+      localStorage.setItem(key + ".enabled", String(setting.enabled));
+    }
   } catch {
     // 保存できなくても、今の画面には当てる。
   }

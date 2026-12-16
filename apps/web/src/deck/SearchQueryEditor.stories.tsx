@@ -88,6 +88,13 @@ export const 正規表現の誤り: S = {
     openDetails(canvasElement);
     for (let i = 0; i < 30; i++) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
+      const toggle = canvasElement.querySelector<HTMLElement>(
+        '[data-search-exclusion] [data-part="control"][data-state="unchecked"]',
+      );
+      if (toggle) {
+        toggle.click();
+        continue;
+      }
       const field = canvasElement.querySelector<HTMLInputElement>(
         'input[spellcheck="false"][aria-describedby]',
       );
