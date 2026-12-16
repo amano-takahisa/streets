@@ -1,5 +1,9 @@
 import { expect, it } from "vite-plus/test";
-import { compileSearchExclusion, DEFAULT_SEARCH_EXCLUSION } from "./exclusion";
+import {
+  createEventExclusion,
+  compileSearchExclusion,
+  DEFAULT_SEARCH_EXCLUSION,
+} from "./exclusion";
 
 it("既定では空白のない印字可能な ASCII だけの本文を30文字から除く", () => {
   const filter = compileSearchExclusion(DEFAULT_SEARCH_EXCLUSION);
@@ -29,4 +33,23 @@ it("変更した式だけを本文に適用し、空欄なら長い Base64 も�
 it("不正な式と RE2 非対応の後方参照を受け付けない", () => {
   expect(compileSearchExclusion("[")).toBeUndefined();
   expect(compileSearchExclusion("(a)\\1")).toBeUndefined();
+});
+
+it("同じ投稿は一致・不一致とも一度だけ調べ、式の変更後には判定し直す", () => {
+  let reads = 0;
+  const post = (text: string) => ({
+    get content() {
+      reads++;
+      return text;
+    },
+  });
+  const cat = post("猫"),
+    dog = post("犬");
+  const exclude = createEventExclusion("猫");
+  expect([cat, dog, cat, dog].map(exclude)).toEqual([true, false, true, false]);
+  expect(reads).toBe(2);
+  expect(createEventExclusion("犬")(cat)).toBe(false);
+  expect(reads).toBe(3);
+  expect(createEventExclusion("")(cat)).toBe(false);
+  expect(reads).toBe(3);
 });

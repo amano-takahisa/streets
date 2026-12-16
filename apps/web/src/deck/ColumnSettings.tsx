@@ -31,6 +31,7 @@ import SegmentedControl from "../ui/SegmentedControl";
 import Slider from "../ui/Slider";
 import Switch from "../ui/Switch";
 import Field from "./SettingField";
+import { SettingsColumnId } from "./settings-column-id";
 
 export type ColumnPatch = Partial<Omit<ColumnDef, "id">>;
 
@@ -174,13 +175,15 @@ const ColumnSettings: Component<{
 
       <Show when={columnView(props.column.source).Settings}>
         {(settings) => (
-          <Dynamic
-            component={settings()}
-            column={props.column}
-            source={props.column.source}
-            signedIn={props.signedIn}
-            relayList={props.relayList}
-          />
+          <SettingsColumnId.Provider value={() => props.column.id}>
+            <Dynamic
+              component={settings()}
+              column={props.column}
+              source={props.column.source}
+              signedIn={props.signedIn}
+              relayList={props.relayList}
+            />
+          </SettingsColumnId.Provider>
         )}
       </Show>
 
