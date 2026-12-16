@@ -7,7 +7,7 @@ import {
   isEmptySearchQuery,
   parseSearchQuery,
   passesSearchExclusions,
-  searchFilter,
+  searchFilters,
 } from "./query";
 
 const pubkey = "a".repeat(64);
@@ -17,7 +17,7 @@ describe("parseSearchQuery", () => {
   it("ふつうの言葉は、そのまま本文の検索になる", () => {
     expect(parseSearchQuery("ねこ 写真")).toEqual({
       ...emptySearchQuery(),
-      words: ["ねこ", "写真"],
+      wordLines: ["ねこ 写真"],
     });
   });
 
@@ -34,7 +34,7 @@ describe("parseSearchQuery", () => {
     ]) {
       const query = parseSearchQuery(text);
       expect(query.from).toBe("follows");
-      expect(query.words).toEqual([]);
+      expect(query.wordLines).toEqual([]);
       expect(formatSearchQuery(query)).toBe("from:follows");
       expect(isEmptySearchQuery(query)).toBe(false);
     }
@@ -64,7 +64,7 @@ describe("parseSearchQuery", () => {
     expect(query.from).toBeUndefined();
     expect(query.since).toBeUndefined();
     expect(query.kinds).toEqual([]);
-    expect(query.words).toEqual(["from:こわれた", "since:きのう", "kind:あ"]);
+    expect(query.wordLines).toEqual(["from:こわれた since:きのう kind:あ"]);
   });
 
   it("空の文字列は、何も指定していない条件になる", () => {
@@ -81,7 +81,7 @@ describe("除く指定", () => {
       ),
     ).toEqual({
       ...emptySearchQuery(),
-      words: ["あいもの"],
+      wordLines: ["あいもの"],
       excludeWords: ["いも"],
       excludeHashtags: ["bot", "spam"],
       excludeFrom: [pubkey],
@@ -89,24 +89,34 @@ describe("除く指定", () => {
     });
   });
 
-  it("- だけや、読み取れない人の指定は除く指定にしない／言葉として除く", () => {
-    const query = parseSearchQuery("- -- -from:こわれた");
-    expect(query.words).toEqual(["-", "--"]);
+  it("入力途中の - は無視し、読み取れない人の指定は言葉として除く", () => {
+    expect(isEmptySearchQuery(parseSearchQuery("-"))).toBe(true);
+    const query = parseSearchQuery("-- - -from:こわれた");
+    expect(query.wordLines).toEqual(["--"]);
     expect(query.excludeWords).toEqual(["from:こわれた"]);
     expect(query.excludeFrom).toEqual([]);
   });
 
   it("除く指定だけでは、何も探していない", () => {
-    const query = parseSearchQuery("-いも -is:bot");
+    const query = parseSearchQuery("-いも 写真\n-is:bot");
     expect(isEmptySearchQuery(query)).toBe(true);
     expect(hasSearchExclusions(query)).toBe(true);
     expect(hasSearchExclusions(parseSearchQuery("いも"))).toBe(false);
   });
 
+  it("行頭の - は後ろの行全体を除く。途中の - は従来どおり語だけを除く", () => {
+    const query = parseSearchQuery(
+      "  犬 -子犬\r\n\r\n  - いぬ   写真\r\n-#bot",
+    );
+    expect(query.wordLines).toEqual(["犬"]);
+    expect(query.excludeWords).toEqual(["子犬", "いぬ 写真"]);
+    expect(query.excludeHashtags).toEqual(["bot"]);
+  });
+
   it("除く指定はリレーへ送らない", () => {
     expect(
-      searchFilter(parseSearchQuery(`あいもの -いも -#bot -from:${pubkey}`)),
-    ).toEqual({ kinds: [1], search: "あいもの" });
+      searchFilters(parseSearchQuery(`あいもの -いも -#bot -from:${pubkey}`)),
+    ).toEqual([{ kinds: [1], search: "あいもの" }]);
   });
 });
 
@@ -130,6 +140,15 @@ describe("passesSearchExclusions", () => {
       false,
     );
     expect(passesSearchExclusions(query, event("ＡＢＣ"), human)).toBe(false);
+  });
+
+  it("除外行は語順の合うフレーズに効き、どの検索行の結果にも適用する", () => {
+    const query = parseSearchQuery("apple pie\nbanana cake\n-store bought");
+    const passes = (content: string) =>
+      passesSearchExclusions(query, event(content), human);
+    expect(passes("apple pie: store bought")).toBe(false);
+    expect(passes("banana cake: ＳＴＯＲＥ\nBOUGHT")).toBe(false);
+    expect(passes("apple pie I bought at the store")).toBe(true);
   });
 
   it("除く宛先を指す投稿を落とす", () => {
@@ -177,6 +196,8 @@ describe("文字列と条件を行き来できる", () => {
     "ねこ",
     "ねこ 写真 #nostr",
     "ねこ from:follows",
+    "apple pie #recipes from:follows\nbanana cake\n-store bought\n-is:bot",
+    "#recipes\n-store bought\n-#bot",
     `ねこ from:${pubkey} since:2026-09-01 kind:1`,
     `to:${pubkey} until:2026-12-31`,
     `あいもの -いも #nostr -#bot -from:${pubkey} -to:${pubkey} -is:bot`,
@@ -194,53 +215,65 @@ describe("文字列と条件を行き来できる", () => {
   });
 });
 
-describe("searchFilter", () => {
+describe("searchFilters", () => {
   it("言葉は NIP-50 の search に入れる。kind の指定が無ければテキストノート", () => {
-    expect(searchFilter(parseSearchQuery("ねこ 写真"))).toEqual({
-      kinds: [1],
-      search: "ねこ 写真",
-    });
+    expect(searchFilters(parseSearchQuery("ねこ 写真"))).toEqual([
+      {
+        kinds: [1],
+        search: "ねこ 写真",
+      },
+    ]);
   });
 
   it("人・宛先・日付・ハッシュタグは、ふつうの絞り込みに入れる", () => {
     expect(
-      searchFilter(
+      searchFilters(
         parseSearchQuery(`ねこ from:${pubkey} to:${pubkey} #nostr kind:1`),
       ),
-    ).toEqual({
-      kinds: [1],
-      search: "ねこ",
-      "#t": ["nostr"],
-      authors: [pubkey],
-      "#p": [pubkey],
-    });
+    ).toEqual([
+      {
+        kinds: [1],
+        search: "ねこ",
+        "#t": ["nostr"],
+        authors: [pubkey],
+        "#p": [pubkey],
+      },
+    ]);
   });
 
   it("言葉が無ければ search を付けない（絞り込みだけで探せる）", () => {
-    expect(searchFilter(parseSearchQuery("#nostr"))).toEqual({
-      kinds: [1],
-      "#t": ["nostr"],
-    });
+    expect(searchFilters(parseSearchQuery("#nostr"))).toEqual([
+      {
+        kinds: [1],
+        "#t": ["nostr"],
+      },
+    ]);
   });
 
   it("日本語のハッシュタグを #t で探せる", () => {
-    expect(searchFilter(parseSearchQuery("#東京Nostr散歩2026"))).toEqual({
-      kinds: [1],
-      "#t": ["東京nostr散歩2026"],
-    });
+    expect(searchFilters(parseSearchQuery("#東京Nostr散歩2026"))).toEqual([
+      {
+        kinds: [1],
+        "#t": ["東京nostr散歩2026"],
+      },
+    ]);
   });
 
   it("フォロー中の人を著者にし、0 人でも全件検索に広げない", () => {
     const query = parseSearchQuery("ねこ from:follows");
-    expect(searchFilter(query, [pubkey, pubkey, "b".repeat(64)])).toEqual({
-      kinds: [1],
-      search: "ねこ",
-      authors: [pubkey, "b".repeat(64)],
-    });
-    expect(searchFilter(query, [])).toEqual({
-      kinds: [1],
-      search: "ねこ",
-      authors: [],
-    });
+    expect(searchFilters(query, [pubkey, pubkey, "b".repeat(64)])).toEqual([
+      {
+        kinds: [1],
+        search: "ねこ",
+        authors: [pubkey, "b".repeat(64)],
+      },
+    ]);
+    expect(searchFilters(query, [])).toEqual([
+      {
+        kinds: [1],
+        search: "ねこ",
+        authors: [],
+      },
+    ]);
   });
 });
