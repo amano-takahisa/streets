@@ -132,6 +132,7 @@ const MakerFooter: Component<{
   layout?: PickerLayout;
 }> = (props) => {
   const sizes = () => SIZES[props.layout ?? "popup"];
+  if (import.meta.env.VITE_PAGES) return null;
   prefetchKana();
   const text = () => props.query.trim();
   const candidates = createMemo(() => pickerCandidates(props.lastStyle));
