@@ -37,6 +37,7 @@ import { useDispatch } from "../ui-events";
 import Button from "../ui/Button";
 import VirtualList from "../ui/VirtualList";
 import OlderLoader from "./OlderLoader";
+import { excludedByPattern } from "./search-exclusion";
 import SearchHistoryList from "./SearchHistoryList";
 import SearchQueryEditor from "./SearchQueryEditor";
 
@@ -97,6 +98,7 @@ const SearchPanel: Component<{
         (event) =>
           listsUnderWarning(event) &&
           !mutes?.hides(event) &&
+          !excludedByPattern(event.content) &&
           (!hasSearchExclusions(query()) ||
             passesSearchExclusions(query(), event, isBot)),
       ),

@@ -83,6 +83,23 @@ const openDetails = (canvasElement: HTMLElement) =>
     )
     ?.click();
 
+export const 正規表現の誤り: S = {
+  play: async ({ canvasElement }) => {
+    openDetails(canvasElement);
+    for (let i = 0; i < 30; i++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const field = canvasElement.querySelector<HTMLInputElement>(
+        'input[spellcheck="false"][aria-describedby]',
+      );
+      if (!field) continue;
+      field.value = "[";
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    throw new Error("正規表現の入力欄がありません");
+  },
+};
+
 /** 入れた kind の名前を欄の下に出す。一覧に無い番号は、そうと分かるように書く。 */
 export const kindの指定: S = {
   args: { initial: "ねこ kind:1 kind:6 kind:99999" },

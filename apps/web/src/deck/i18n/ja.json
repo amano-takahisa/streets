@@ -358,6 +358,10 @@
     "kindSuggestions": "kind の候補",
     "kindsPlaceholder": "1（省略すると投稿）",
     "excludeBots": "botを除く",
+    "pattern": "本文から除く正規表現",
+    "patternHint": "この端末のすべての検索で、本文が式（RE2）に一致する投稿を隠します。空欄で解除できます。",
+    "patternError": "RE2 で使える正規表現を入力してください。変更は適用されていません。",
+    "resetPattern": "正規表現を既定に戻す",
     "peopleNote": "人の指定は、入力欄では 16 進の公開鍵として書き戻されます（指すものは同じです）。"
   },
   "firstDeckName": "メイン",
