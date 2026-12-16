@@ -2,22 +2,30 @@ import {
   compileSearchExclusion,
   DEFAULT_SEARCH_EXCLUSION,
 } from "@streets/core/search/exclusion";
-import { createMemo, createSignal, createUniqueId, Show } from "solid-js";
+import {
+  useContext,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  Show,
+} from "solid-js";
 import { t } from "../i18n/locale";
 import IconButton from "../ui/IconButton";
 import StorageHint from "../ui/StorageHint";
 import { textInputClass, invalidTextInputClass } from "../ui/TextField";
 import { saveSearchExclusion, searchExclusion } from "./search-exclusion";
+import { SettingsColumnId } from "./settings-column-id";
 
 const SearchExclusionField = () => {
+  const columnId = useContext(SettingsColumnId);
   const id = createUniqueId();
   const [draft, setDraft] = createSignal<string>();
-  const value = () => draft() ?? searchExclusion();
+  const value = () => draft() ?? searchExclusion(columnId?.());
   const compiled = createMemo(() => compileSearchExclusion(value()));
   const commit = () => {
     const next = compiled();
     if (!next) return;
-    saveSearchExclusion(next);
+    saveSearchExclusion(columnId?.(), next.pattern);
     setDraft(undefined);
   };
   return (
@@ -63,7 +71,9 @@ const SearchExclusionField = () => {
         }
       >
         {compiled()
-          ? t("deck.searchForm.patternHint")
+          ? columnId
+            ? t("deck.searchForm.columnPatternHint")
+            : t("deck.searchForm.patternHint")
           : t("deck.searchForm.patternError")}
       </p>
     </div>

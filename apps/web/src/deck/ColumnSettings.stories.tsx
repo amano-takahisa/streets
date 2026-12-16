@@ -86,6 +86,13 @@ export const リスト: Story = {
 
 /** 検索カラムは、探したときと同じ形で条件を変えられる。 */
 export const 検索カラム: Story = {
+  play: ({ canvasElement }) => {
+    canvasElement
+      .querySelector<HTMLButtonElement>(
+        '[data-scope="collapsible"][data-part="trigger"]',
+      )
+      ?.click();
+  },
   args: {
     initial: {
       id: "s",

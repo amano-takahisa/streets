@@ -39,7 +39,7 @@ import { useEventActions } from "../actions";
 import { useSending } from "../actions-mediator";
 import type { ColumnPatch } from "../deck/ColumnSettings";
 import RelayColumnEditor from "../deck/RelayColumnEditor";
-import { excludedByPattern } from "../deck/search-exclusion";
+import { createSearchExclusion } from "../deck/search-exclusion";
 import SearchQueryEditor from "../deck/SearchQueryEditor";
 import SettingField from "../deck/SettingField";
 import { fallbackRelays } from "../fallback-relay-setting";
@@ -316,6 +316,8 @@ const COLUMN_VIEWS: { [K in ColumnKind]: ColumnView<ColumnSourceOf<K>> } = {
     Content: (props) => {
       const query = createMemo(() => parseSearchQuery(props.source.query));
       const isBot = useBotLookup();
+      const scope = useColumnScope();
+      const excluded = createSearchExclusion(() => scope.column().id);
       return (
         <EventList
           source={() =>
@@ -326,7 +328,7 @@ const COLUMN_VIEWS: { [K in ColumnKind]: ColumnView<ColumnSourceOf<K>> } = {
             )
           }
           filter={(event) =>
-            !excludedByPattern(event.content) &&
+            !excluded(event) &&
             (!hasSearchExclusions(query()) ||
               passesSearchExclusions(query(), event, isBot))
           }

@@ -359,7 +359,8 @@
     "kindsPlaceholder": "1 (posts if left empty)",
     "excludeBots": "Exclude bots",
     "pattern": "Exclude posts by regular expression",
-    "patternHint": "Hide posts whose text matches this RE2 pattern in all searches on this device. Clear to disable.",
+    "patternHint": "Hide posts matching this RE2 pattern here and in new columns opened from this search. Clear to disable.",
+    "columnPatternHint": "Hide posts matching this RE2 pattern in this column only. Clear to disable.",
     "patternError": "Enter a valid RE2 pattern. Your changes have not been applied.",
     "resetPattern": "Reset the regular expression",
     "peopleNote": "People you specify are written back in the search box as hex public keys (they refer to the same people)."

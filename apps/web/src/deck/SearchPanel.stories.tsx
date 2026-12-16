@@ -49,7 +49,7 @@ const Story = (props: Props) => {
       <Mediates
         handle={(event) => {
           switch (event.type) {
-            case "deck/add-column":
+            case "deck/add-search-column":
               return true;
             case "search/searched":
             case "search/history-remove":
