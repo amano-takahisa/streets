@@ -27,7 +27,6 @@ import {
 } from "@streets/core/deck/deck";
 import type { BookmarkRefs } from "@streets/core/nostr/bookmark";
 import type { RelayUrl } from "@streets/core/relay/relay-connection";
-import { isEncodedNote } from "@streets/core/search/column";
 import {
   hasSearchExclusions,
   parseSearchQuery,
@@ -41,6 +40,7 @@ import { useEventActions } from "../actions";
 import { useSending } from "../actions-mediator";
 import type { ColumnPatch } from "../deck/ColumnSettings";
 import RelayColumnEditor from "../deck/RelayColumnEditor";
+import { excludedByPattern } from "../deck/search-exclusion";
 import SearchQueryEditor from "../deck/SearchQueryEditor";
 import SettingField from "../deck/SettingField";
 import { fallbackRelays } from "../fallback-relay-setting";
@@ -327,7 +327,7 @@ const COLUMN_VIEWS: { [K in ColumnKind]: ColumnView<ColumnSourceOf<K>> } = {
             )
           }
           filter={(event) =>
-            !isEncodedNote(event) &&
+            !excludedByPattern(event.content) &&
             (!hasSearchExclusions(query()) ||
               passesSearchExclusions(query(), event, isBot))
           }
