@@ -14,6 +14,7 @@ import Completion from "../ui/Completion";
 import ExperimentalBadge from "../ui/ExperimentalBadge";
 import Switch from "../ui/Switch";
 import { textInputClass } from "../ui/TextField";
+import SearchExclusionField from "./SearchExclusionField";
 
 /** 秒 → `yyyy-mm-dd`（日付の入力欄の形）。 */
 const toDateInput = (seconds: number | undefined): string => {
@@ -248,6 +249,7 @@ const SearchForm: Component<{
         onChange={(checked) => patch({ excludeBots: checked })}
         aside={<ExperimentalBadge />}
       />
+      <SearchExclusionField />
       <Show
         when={
           (props.query.from && props.query.from !== "follows") ||
