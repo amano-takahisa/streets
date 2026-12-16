@@ -45,7 +45,7 @@ const post = async (spec: EmojiSpec): Promise<string> => {
  * 画像が出ないリアクションを送らずに済む。サーバーが答えなかったときは一度だけ頼み直す
  * （冷えた Worker の初回は CPU の上限を超えることがある）。
  */
-export const requestEmoji = async (spec: EmojiSpec): Promise<string> => {
+const createEmoji = async (spec: EmojiSpec): Promise<string> => {
   try {
     return await post(spec);
   } catch (cause) {
@@ -58,4 +58,17 @@ export const requestEmoji = async (spec: EmojiSpec): Promise<string> => {
     await new Promise((resolve) => setTimeout(resolve, 500));
     return post(spec);
   }
+};
+
+// 「登録してカラムに設定」など、同じ指定を登録側と利用側が同時に描かせるときは 1 回で済ませる。
+const preparing = new WeakMap<EmojiSpec, Promise<string>>();
+
+export const requestEmoji = (spec: EmojiSpec): Promise<string> => {
+  const pending = preparing.get(spec);
+  if (pending) return pending;
+  const request = createEmoji(spec).finally(() => {
+    preparing.delete(spec);
+  });
+  preparing.set(spec, request);
+  return request;
 };

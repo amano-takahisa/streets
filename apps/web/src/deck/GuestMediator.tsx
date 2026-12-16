@@ -34,6 +34,7 @@ const NEEDS_ACCOUNT: Partial<Record<UiEvent["type"], LoginReason>> = {
   "follow-sets/delete": "listEdit",
   "emoji/add": "emoji",
   "emoji/add-made": "emoji",
+  "deck/make-column-icon": "customEmoji",
   "emoji/prepare-made": "customEmoji",
   "emoji/remove": "emoji",
   "emoji-set/add": "emoji",

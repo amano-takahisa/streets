@@ -13,7 +13,9 @@ import {
   deckStorageKey,
   defaultDeckSet,
   groupsActions,
+  isColumnIcon,
   loadDeckSet,
+  parseColumnIcon,
   saveDeckSet,
 } from "./deck";
 
@@ -55,6 +57,71 @@ describe("loadDeckSet / saveDeckSet", () => {
     ]);
     // 捕まえる変異: 読み込みで捨てる（再読み込みの後、検索リレーにしか無い投稿が読めない）
     expect(loadDeckSet(saveDeckSet(opened))).toEqual(opened);
+  });
+
+  it("カスタム絵文字のカラム印は選んだ画像の URL も保存する", () => {
+    const icon = { shortcode: "neko", url: "https://example.invalid/cat.png" };
+    const set = setOf([
+      { id: "n", title: "通知", source: { kind: "notifications" }, icon },
+    ]);
+    expect(loadDeckSet(saveDeckSet(set))).toEqual(set);
+    expect(
+      parseColumnIcon(":neko:", (name) => (name === "neko" ? icon : undefined)),
+    ).toEqual(icon);
+    expect(parseColumnIcon(":unknown:", () => undefined)).toBeUndefined();
+  });
+
+  it.each([
+    { shortcode: "", url: "https://example.invalid/cat.png" },
+    { shortcode: "neko", url: "data:text/plain,cat" },
+    { shortcode: "neko", url: "broken" },
+  ])("カスタム絵文字が不正でもカラムは残す %o", (icon) => {
+    const column = {
+      id: "n",
+      title: "通知",
+      source: { kind: "notifications" },
+    };
+    expect(columnsOf(rawOf([{ ...column, icon }]))).toEqual([column]);
+  });
+
+  it("複合絵文字のカラム印を読み戻せる", () => {
+    const withIcon = setOf([
+      {
+        id: "home",
+        title: "ホーム",
+        icon: "👩‍🚀",
+        source: { kind: "literal", filters: [{ kinds: [1] }] },
+      },
+    ]);
+    expect(loadDeckSet(saveDeckSet(withIcon))).toEqual(withIcon);
+  });
+
+  it("1 文字の絵文字だけをカラム印として受け入れる", () => {
+    expect(isColumnIcon("👩‍🚀")).toBe(true);
+    expect(isColumnIcon("👩🏽‍🚀")).toBe(true);
+    expect(isColumnIcon("🇯🇵")).toBe(true);
+    expect(isColumnIcon("1️⃣")).toBe(true);
+    expect(isColumnIcon("🏽")).toBe(true);
+    expect(
+      isColumnIcon("🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}"),
+    ).toBe(true);
+    expect(isColumnIcon("🌈🙂")).toBe(false);
+    expect(isColumnIcon("hello")).toBe(false);
+  });
+
+  it("不正なカラム印だけを既定に戻してカラムを残す", () => {
+    const columns = columnsOf(
+      rawOf([
+        {
+          id: "home",
+          title: "ホーム",
+          icon: "🌈 text",
+          source: { kind: "literal", filters: [{ kinds: [1] }] },
+        },
+      ]),
+    );
+    expect(columns).toHaveLength(1);
+    expect(columns?.[0]?.icon).toBeUndefined();
   });
 
   it("notifications 列を読み戻せる", () => {
