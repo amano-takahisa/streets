@@ -1419,6 +1419,7 @@ const DeckScreen: Component<{
                                   */}
               <div
                 ref={mountStrip}
+                inert={ui.panel !== undefined}
                 // 「切り替えない」では指で送らせない。タブで選んだときは、ここから送る。
                 class="scrollbar-none flex h-full snap-x snap-mandatory overscroll-x-contain"
                 classList={{

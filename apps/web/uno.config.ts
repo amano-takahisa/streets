@@ -146,11 +146,10 @@ export default defineConfig({
         "collapse-right": "{from{width:0}to{width:var(--width)}}",
         "collapse-left": "{from{width:var(--width)}to{width:0}}",
         "stack-in":
-          "{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}",
-        // その場で消える。transform を書かないので、位置は Drawer が inline で当てている
-        // transform（スワイプで引き下げた位置）のまま動かない。var() で位置を書き写さない ——
-        // iOS の WebKit は var() を含むキーフレームを合成の層だけで動かせず、指を離した後に飛ぶ。
-        "stack-out": "{from{opacity:1}to{opacity:0}}",
+          "{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}",
+        // from を省くと Drawer が当てたスワイプ途中の位置から下がる。
+        // iOS の WebKit で指を離した後に飛ばないよう、キーフレームに var() を含めない。
+        "stack-out": "{to{transform:translateY(100%)}}",
         // 狭い画面で下のバーから開くパネル。下から上がり、閉じるときは下へ下がる。
         "sheet-up": "{from{transform:translateY(100%)}to{transform:none}}",
         "sheet-down": "{from{transform:none}to{transform:translateY(100%)}}",
@@ -190,12 +189,12 @@ export default defineConfig({
         "collapse-up": "140ms",
         "collapse-right": "160ms",
         "collapse-left": "140ms",
-        "stack-in": "180ms",
-        "stack-out": "140ms",
-        "sheet-up": "180ms",
-        "sheet-down": "140ms",
-        "drawer-down": "140ms",
-        "drawer-up": "180ms",
+        "stack-in": "240ms",
+        "stack-out": "240ms",
+        "sheet-up": "240ms",
+        "sheet-down": "240ms",
+        "drawer-down": "240ms",
+        "drawer-up": "240ms",
         // 開閉ではなく注意を引く動きなので、開閉の 100〜180ms より長く取る。
         shake: "320ms",
         "nudge-up": "1800ms",
@@ -473,6 +472,14 @@ export default defineConfig({
           --color-status-ok: #81C995;
           --color-status-warn: #FDD663;
           --color-status-off: ${uiStep(0.7106, 0.035, false)};
+        }
+        /* 投稿や見出しがそれぞれ背景を塗るため、シート内の面をまとめて調整する。 */
+        .sheet-surface {
+          margin-inline: 6px;
+          --ui-lift: calc(var(--ui-light-lift, 0) + 0.08);
+        }
+        .dark .sheet-surface {
+          --ui-lift: calc(var(--ui-dark-lift, 0) + 0.16);
         }
         @media (prefers-reduced-motion) {
           * {
