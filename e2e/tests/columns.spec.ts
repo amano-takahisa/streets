@@ -151,3 +151,34 @@ test("デッキを作って切り替えられ、アカウントに保存され�
   await page.getByRole("menuitem", { name: /^メイン/ }).click();
   await expect(column(page, "ブックマーク").getByRole("heading")).toBeVisible();
 });
+
+test("カラム設定から絵文字を作って見出しに使える", async ({
+  page,
+  openApp,
+  signIn,
+}) => {
+  let requests = 0;
+  await page.route("**/api/emoji", (route) => {
+    requests += 1;
+    return route.fulfill({
+      json: { url: new URL("/icon-192.png", route.request().url()).href },
+    });
+  });
+  await openApp();
+  await signIn();
+  const home = column(page, "ホーム");
+  await home.getByRole("button", settingsButton).click();
+  await page.getByRole("button", { name: "絵文字を選ぶ" }).click();
+  await page.getByRole("button", { name: "カスタム絵文字を作る" }).click();
+  const maker = page.getByRole("dialog", { name: "カスタム絵文字を作る" });
+  await maker.getByLabel("テキスト", { exact: true }).fill("ねこ");
+  await maker.getByLabel("ショートコード（任意）").fill("neko");
+  await maker.getByText("自分の絵文字に登録する", { exact: true }).click();
+  await maker
+    .getByRole("button", { name: "登録してカラムに設定", exact: true })
+    .click();
+  await expect(home.getByRole("img", { name: ":neko:" })).toBeVisible();
+  expect(requests).toBe(1);
+  await page.reload();
+  await expect(home.getByRole("img", { name: ":neko:" })).toBeVisible();
+});

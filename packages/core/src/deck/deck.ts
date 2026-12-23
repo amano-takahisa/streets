@@ -1,4 +1,6 @@
 import * as v from "valibot";
+import type { EmojiLookup } from "../nostr/build/references";
+import type { CustomEmoji } from "../nostr/emoji";
 import { encodeBech32 } from "../nostr/nip19";
 import type { ReactionInput } from "../nostr/reaction";
 import type { RelayUrl } from "../relay/relay-connection";
@@ -109,6 +111,8 @@ export type ColumnDef = {
    * 保存の形が空を許さないので、種類の名前を入れておく。
    */
   title: string;
+  /** タイトル横に使う Unicode 絵文字またはカスタム絵文字。未設定ならカラム種類の印を使う。 */
+  icon?: string | CustomEmoji;
   source: ColumnSource;
   width?: ColumnWidth;
   /** 段にない幅（px）。あれば `width` より優先する（`columnWidthPx`）。 */
@@ -137,6 +141,42 @@ export type ColumnDef = {
    * 検索リレーのように普段は読まないリレーで見つけたものは、そこにしか無いことがある。
    */
   knownRelays?: string[];
+};
+
+const columnIconSegmenter = new Intl.Segmenter(undefined, {
+  granularity: "grapheme",
+});
+
+/** ZWJ や肌色の指定で複数コードポイントになる絵文字も、1 文字として数える。 */
+export const isColumnIcon = (value: string): boolean => {
+  const segments = columnIconSegmenter.segment(value)[Symbol.iterator]();
+  const first = segments.next();
+  const singleGrapheme = first.done === false && segments.next().done === true;
+  return (
+    singleGrapheme &&
+    /^(?:\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*|\p{Emoji_Modifier}|\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\u{1F3F4}[\u{E0061}-\u{E007A}]+\u{E007F})$/u.test(
+      value,
+    )
+  );
+};
+
+const customIconSchema = v.object({
+  shortcode: v.pipe(v.string(), v.nonEmpty()),
+  url: v.pipe(v.string(), v.url(), v.regex(/^https?:\/\//i)),
+});
+
+export const parseColumnIcon = (
+  value: string,
+  lookup: EmojiLookup,
+): ColumnDef["icon"] => {
+  if (isColumnIcon(value)) return value;
+  const shortcode = /^:([^:]+):$/.exec(value)?.[1];
+  if (!shortcode) return undefined;
+  const result = v.safeParse(customIconSchema, {
+    shortcode,
+    url: lookup(shortcode)?.url,
+  });
+  return result.success ? result.output : undefined;
 };
 
 export const columnLinkCards = (column: ColumnDef): LinkCardMode =>
@@ -264,6 +304,12 @@ export const saveDeckSet = (set: DeckSet): string => JSON.stringify(set);
 const columnDefSchema = v.object({
   id: v.pipe(v.string(), v.minLength(1)),
   title: v.pipe(v.string(), v.minLength(1)),
+  icon: v.fallback(
+    v.optional(
+      v.union([v.pipe(v.string(), v.check(isColumnIcon)), customIconSchema]),
+    ),
+    undefined,
+  ),
   source: columnSourceSchema,
   width: v.optional(v.picklist(["s", "m", "l"])),
   // 壊れた値でカラムごと捨てない。段の幅に戻す。

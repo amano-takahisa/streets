@@ -16,6 +16,7 @@ import { t, message } from "../../i18n/locale";
 import Button from "../../ui/Button";
 import type { PickerLayout } from "../PickerSurface";
 import { prefetchKana } from "./glyphs";
+import type { MakerVerb } from "./MakerDialog";
 import { createPreview } from "./preview";
 
 export type MakerCandidate = { label: string; style: Style; presetId?: string };
@@ -67,7 +68,7 @@ type Sizes = (typeof SIZES)[PickerLayout];
 const Candidate: Component<{
   text: string;
   /** 押したときにすること。読み上げの言葉に使う。 */
-  verb: "send" | "insert";
+  verb: MakerVerb;
   candidate: MakerCandidate;
   disabled: boolean;
   sizes: Sizes;
@@ -122,8 +123,8 @@ const MakerFooter: Component<{
   query: string;
   /** 送っている途中。続けて押させない。 */
   sending: boolean;
-  /** 押したときにすること。リアクションは「送る」、本文は「入れる」。既定は送る。 */
-  verb?: "send" | "insert";
+  /** 押したときにすること。既定はリアクションの「送る」。 */
+  verb?: MakerVerb;
   /** 最後に送った見た目。 */
   lastStyle: Style | undefined;
   onSend: (spec: EmojiSpec, style: Style) => void;
