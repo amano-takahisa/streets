@@ -3,7 +3,9 @@ import { Route, Router } from "@solidjs/router";
 import { QueryClientProvider } from "@tanstack/solid-query";
 import { render } from "solid-js/web";
 import App from "./App";
+import { enableExitConfirmation } from "./back-dismiss";
 import { swallowPressesThatDismissPopups } from "./dismiss-tap";
+import { t } from "./i18n/locale";
 import { createAppQueryClient } from "./query-client";
 import { receiveShare, registerShareWorker } from "./share/share-inbox";
 import { startTelemetry } from "./telemetry";
@@ -15,6 +17,7 @@ import {
   setBackgroundBrightness,
   setUiContrast,
 } from "./theme";
+import { notifyInfo } from "./toast";
 import { blockTouchMenusOnMarkedImages } from "./touch-menu";
 import "@unocss/reset/tailwind-compat.css";
 import "virtual:uno.css";
@@ -31,6 +34,10 @@ swallowPressesThatDismissPopups();
 blockTouchMenusOnMarkedImages();
 // ルーターより先に、URL から共有の引数を消す。
 receiveShare();
+enableExitConfirmation({
+  confirm: () => window.confirm(t("app.confirmExit")),
+  onCloseBlocked: () => notifyInfo(t("app.closeTab")),
+});
 registerShareWorker();
 const queryClient = createAppQueryClient();
 const root = document.getElementById("root")!;

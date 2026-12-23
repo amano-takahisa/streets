@@ -30,7 +30,7 @@ const Demo: Component<Props> = (props) => {
         <div
           class="flex h-[480px] border border-primary"
           classList={{
-            "relative w-[360px] overflow-hidden": props.full,
+            "relative w-[320px] overflow-hidden": props.full,
             "w-[720px]": !props.full,
           }}
         >
@@ -43,7 +43,7 @@ const Demo: Component<Props> = (props) => {
               <p class="c-secondary p-4 text-caption">パネルの中身</p>
             </SidePanel>
           </SidePanelMotion>
-          <div class="c-secondary flex-1 bg-tertiary p-4 text-caption">
+          <div class="c-secondary flex-1 bg-primary p-4 text-caption">
             カラム
           </div>
         </div>

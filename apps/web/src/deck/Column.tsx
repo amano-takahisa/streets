@@ -16,6 +16,7 @@ import type { RelayListState } from "@streets/core/settings/relay-list-state";
 import { type Component, For, Show, createEffect, onCleanup } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
 import { AppWindowProvider } from "../app-window";
+import { useBackDismiss } from "../back-dismiss";
 import ColumnContent from "../columns/ColumnContent";
 import {
   ColumnHeader,
@@ -220,6 +221,11 @@ const Column: Component<ColumnProps> = (props) => {
           <For each={stack.layers}>
             {(layer, index) => {
               const layerTitle = useColumnTitle(() => layer.column);
+              // 重ねた段は「×」と見出しの戻るで閉じる。ブラウザの戻るでも同じく 1 段だけ閉じる。
+              useBackDismiss({
+                open: () => layer.open,
+                close: () => handle({ type: "stack/back" }),
+              });
               return (
                 <Drawer.Root
                   open={layer.open}
@@ -245,7 +251,7 @@ const Column: Component<ColumnProps> = (props) => {
                     <Drawer.Content
                       aria-label={layerTitle()}
                       inert={index() < stack.layers.length - 1}
-                      class="motion-stack absolute inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-t-3 border-primary border-t bg-primary shadow-[0_-10px_30px_rgba(0,0,0,0.28)] outline-none transition-transform duration-180 ease-out dark:shadow-[0_-10px_30px_rgba(0,0,0,0.7)]"
+                      class="motion-stack sheet-surface absolute inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-t-3 border-primary border-t bg-primary shadow-[0_-10px_30px_rgba(0,0,0,0.28)] outline-none transition-transform duration-180 ease-out dark:shadow-[0_-10px_30px_rgba(0,0,0,0.7)]"
                       style={{ top: `${Math.min(index() + 1, 3) * 8}px` }}
                     >
                       <StackGrabber />
