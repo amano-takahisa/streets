@@ -19,7 +19,7 @@ import { GENERIC_REPOST_KIND } from "../nostr/repost";
 import { FALLBACK_RELAYS } from "../read/default-relays";
 import type { NostrSource } from "../read/source";
 import type { RelayFilter, RelayUrl } from "../relay/relay-connection";
-import { parseSearchQuery, searchFilter } from "../search/query";
+import { parseSearchQuery, searchFilters } from "../search/query";
 import type { RelayListState } from "../settings/relay-list-state";
 import {
   type ColumnSourceOf,
@@ -111,10 +111,11 @@ export const searchSource = (
   relays: readonly RelayUrl[],
   followees: readonly string[] = [],
 ): NostrSource => {
-  const filter = searchFilter(parseSearchQuery(query), followees);
-  return filter.search === undefined
-    ? { type: "nostr", filters: [filter] }
-    : { type: "nostr", filters: [filter], relays: [...relays] };
+  const parsed = parseSearchQuery(query);
+  const filters = searchFilters(parsed, followees);
+  return parsed.wordLines.length === 0
+    ? { type: "nostr", filters }
+    : { type: "nostr", filters, relays: [...relays] };
 };
 
 /**

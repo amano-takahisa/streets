@@ -45,7 +45,7 @@ export const すぐ渡す: S = { args: { debounceMs: 0 } };
 export const 空: S = { args: { initial: "" } };
 
 /**
- * 除く指定。言葉・ハッシュタグ・人はそれぞれの欄にも - 付きで出る。bot は
+ * 除く指定。ハッシュタグ・人はそれぞれの欄にも - 付きで出る。bot は
  * スイッチに出る。
  */
 export const 除く指定: S = {
@@ -105,4 +105,10 @@ export const kindの候補: S = {
     field.setSelectionRange(2, 2);
     field.dispatchEvent(new Event("input", { bubbles: true }));
   },
+};
+
+export const 複数行の検索: S = {
+  args: { initial: "apple pie\nbanana cake\n-store bought" },
+  globals: { locale: "en" },
+  play: ({ canvasElement }) => openDetails(canvasElement),
 };
