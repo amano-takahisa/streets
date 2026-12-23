@@ -37,6 +37,7 @@ import { useDispatch } from "../ui-events";
 import Button from "../ui/Button";
 import VirtualList from "../ui/VirtualList";
 import OlderLoader from "./OlderLoader";
+import { createSearchExclusion } from "./search-exclusion";
 import SearchHistoryList from "./SearchHistoryList";
 import SearchQueryEditor from "./SearchQueryEditor";
 
@@ -88,6 +89,7 @@ const SearchPanel: Component<{
           ),
   });
   const isBot = useBotLookup();
+  const excluded = createSearchExclusion();
   const mutes = useMutes();
   const listsUnderWarning = useListsUnderWarning();
   const results = createMemo(() =>
@@ -97,6 +99,7 @@ const SearchPanel: Component<{
         (event) =>
           listsUnderWarning(event) &&
           !mutes?.hides(event) &&
+          !excluded(event) &&
           (!hasSearchExclusions(query()) ||
             passesSearchExclusions(query(), event, isBot)),
       ),
@@ -124,7 +127,7 @@ const SearchPanel: Component<{
       empty={empty()}
       onOpen={() => {
         const column = buildColumn("search", text().trim());
-        if (column) dispatch({ type: "deck/add-column", column });
+        if (column) dispatch({ type: "deck/add-search-column", column });
       }}
     />
   );

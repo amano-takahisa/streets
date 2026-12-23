@@ -184,6 +184,7 @@ export type DeckEvent =
   | { type: "deck/drop" }
   /** 1 つ前（-1）か後ろ（1）へずらす。キーボードでの並べ替え。 */
   | { type: "deck/move-column"; id: string; direction: -1 | 1 }
+  | { type: "deck/add-search-column"; column: ColumnDef }
   /** 足す。id は裁定する段が振り直す（重ねた段の id は中身から作ってあり衝突する）。 */
   | { type: "deck/add-column"; column: ColumnDef }
   | {

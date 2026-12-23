@@ -171,21 +171,21 @@ describe("passesSearchExclusions", () => {
     expect(passesSearchExclusions(query, event("ねこ"), human)).toBe(true);
   });
 
-  it("bot と名乗る人と、まだ分からない人を落とす", () => {
+  it("bot と名乗る人だけを指定時に落とし、まだ分からない人は残す", () => {
     const query = parseSearchQuery("ねこ -is:bot");
     expect(passesSearchExclusions(query, event("ねこ"), () => true)).toBe(
       false,
     );
     expect(passesSearchExclusions(query, event("ねこ"), () => undefined)).toBe(
-      false,
+      true,
     );
     expect(passesSearchExclusions(query, event("ねこ"), human)).toBe(true);
-    // bot を除かないなら、分からなくても残す。
+    // bot を除かないなら、自己申告があっても残す。
     expect(
       passesSearchExclusions(
         parseSearchQuery("ねこ"),
         event("ねこ"),
-        () => undefined,
+        () => true,
       ),
     ).toBe(true);
   });

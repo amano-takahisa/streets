@@ -195,6 +195,11 @@ import { ComposeFab, MobileTabBar, MobileTopBar, Sidebar } from "./Nav";
 import NewDeckPanel from "./NewDeckPanel";
 import { openPipWindow } from "./pip-window";
 import { relayListState } from "./relay-list";
+import {
+  type SearchExclusion,
+  saveSearchExclusion,
+  searchExclusion,
+} from "./search-exclusion";
 import SearchPanel from "./SearchPanel";
 import SidePanel, { SidePanelMotion } from "./SidePanel";
 import UnreadableLink from "./UnreadableLink";
@@ -402,9 +407,10 @@ const DeckScreen: Component<{
   );
 
   // 足したカラムは右端に生える。そのままだと気づけないので端まで送る。
-  const addColumn = (column: ColumnDef) => {
+  const addColumn = (column: ColumnDef, exclusion?: SearchExclusion) => {
     // 重ねた段の id は中身から作ってあり（`thread:…`）、同じものを 2 回足すと衝突する。
     const added = { ...column, id: crypto.randomUUID() };
+    if (exclusion) saveSearchExclusion(added.id, exclusion);
     const endOpen = startMeasure("column.open", "ui.column");
     whenColumnShows(added.id, () => endOpen({ kind: added.source.kind }));
     updateDeck((deck) => addColumnTo(deck, added));
@@ -876,6 +882,9 @@ const DeckScreen: Component<{
       case "deck/move-column":
         updateDeck((deck) => moveColumnIn(deck, event.id, event.direction));
         return true;
+      case "deck/add-search-column":
+        addColumn(event.column, searchExclusion());
+        return true;
       case "deck/add-column":
         addColumn(event.column);
         return true;
@@ -943,6 +952,7 @@ const DeckScreen: Component<{
       case "deck/remove-column":
         pendingIcons.delete(event.id);
         updateDeck((deck) => removeColumnFrom(deck, event.id));
+        saveSearchExclusion(event.id, undefined);
         applyUi({ type: "deck/column-removed", id: event.id });
         return true;
       case "deck/switch-deck":
